@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#302834" />
+    <title>詩:그널 · 이청조 편</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="game.css" />
+    <link rel="stylesheet" href="interface.css" />
+    <link rel="stylesheet" href="trials.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <div id="camera">
+        <div id="backdrop"></div>
+        <video id="film" muted playsinline hidden></video>
+        <div id="idleDetail" aria-hidden="true" hidden></div>
+      </div>
+      <canvas id="dissolve" aria-hidden="true" hidden></canvas>
+      <div id="weather" aria-hidden="true"></div>
+      <aside id="studyNotes" hidden aria-label="제자의 강의자료">
+        <small>중국고전시가 · 강의자료</small>
+        <header><b>여몽령</b><span>이청조</span></header>
+        <p lang="zh-Hant">試問捲簾人，<br><strong>卻道海棠依舊。</strong></p>
+      </aside>
+      <div id="questLayer" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="view"></div>
+      <div id="toast" role="status"></div>
+    </main>
+    <dialog id="overlay"><div id="modal"></div></dialog>
+    <script src="story.js"></script>
+    <script src="music.js"></script>
+    <script src="rain-chart.js"></script>
+    <script src="direction.js"></script>
+    <script src="interface.js"></script>
+    <script src="engine.js"></script>
+    <script src="medal.js"></script>
+    <script src="missions.js"></script>
+    <script src="trials.js"></script>
+    <script>
+      cover();
+    </script>
+  </body>
+</html>

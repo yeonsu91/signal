@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="silk" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#fff1c2"/><stop offset=".3" stop-color="#f0d38e"/><stop offset=".68" stop-color="#d7ae68"/><stop offset="1" stop-color="#a98259"/></linearGradient>
+    <linearGradient id="fold" x2=".6" y2="1"><stop stop-color="#f9e6ab"/><stop offset="1" stop-color="#a88963"/></linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 74C25 67 20 51 37 40c13-8 23-10 28-21 3-8 10-11 14-6 5 9-3 27-13 38-12 13-33 15-43 24Z" fill="url(#silk)" stroke="#856a50" stroke-width="1.7"/>
+    <path d="M20 73c8-15 9-22 25-31 13-8 23-13 28-24-4 15-15 22-28 31-13 9-17 16-22 25z" fill="url(#fold)" stroke="#b59463" stroke-width=".65"/>
+    <path d="M29 69c15-14 30-12 43-33M42 48c13-9 25-14 30-28m-25 36c11-5 19-12 24-20" fill="none" stroke="#c39f6a" stroke-width="1.05"/>
+    <path d="M32 47q4-7 18-13m23-19q3-5 5-1" fill="none" stroke="#fff0c2" stroke-width="1.8"/>
+    <path d="M18 74q7-6 12-7-1 5-8 10z" fill="#b09062" stroke="#826b52" stroke-width="1"/>
+  </g>
+</svg>

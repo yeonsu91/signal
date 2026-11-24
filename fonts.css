@@ -1,0 +1,45 @@
+@font-face {
+  font-family: "Hahmlet";
+  src: url("fonts/Hahmlet.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maru Buri";
+  src: url("fonts/MaruBuri-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maru Buri";
+  src: url("fonts/MaruBuri-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* The game characters load first. Other Han, including player names, use the full face. */
+@font-face {
+  font-family: "Noto Serif TC Game";
+  src: url("fonts/NotoSerifTC-game.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("fonts/NotoSerifTC.woff2") format("woff2");
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE4F, U+FF00-FFEF, U+20000-323AF;
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  --font-han: "Noto Serif TC Game", "Noto Serif TC";
+  --font-title: "Hahmlet", "Maru Buri", var(--font-han), serif;
+  --font-reading: "Maru Buri", var(--font-han), serif;
+  --font-verse: var(--font-han), "Maru Buri", serif;
+  --font-ui: "Pretendard", var(--font-han), sans-serif;
+}
