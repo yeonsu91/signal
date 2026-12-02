@@ -514,11 +514,9 @@ function cover() {
     btn("new", "시작하기", "primary") +
     (saved ? btn("resume", "이어가기") : "") +
     '</div></div><p class="credit">佳悠 · 중국고전시가</p></section>';
-  if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
-    $(".cover .title").onclick = (event) => {
-      if (event.shiftKey && crypto.subtle) openTestMenu();
-    };
-  }
+  $(".cover .title").onclick = (event) => {
+    if (event.shiftKey && crypto.subtle) openTestMenu();
+  };
   $("#new").onclick = () => {
     audioClock();
     modal(
