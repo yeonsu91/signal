@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1b9"/><stop offset=".34" stop-color="#c38c52"/><stop offset=".62" stop-color="#f2d496"/><stop offset="1" stop-color="#93613d"/></linearGradient>
+ <linearGradient id="plum" x2=".15" y2="1"><stop stop-color="#a05e6f"/><stop offset=".35" stop-color="#834455"/><stop offset="1" stop-color="#512c40"/></linearGradient>
+ <g id="knot" fill="none" stroke="#efcc92" stroke-width="1.5"><path d="m14 36 10-8 10 8-10 8z M21 36l8-6 8 6-8 6zM11 36h10m14 0h10"/><circle cx="47" cy="36" r="1" fill="#efcc92"/></g>
+</defs>
+<path d="M3 36 17 21v-7h12l8-9h226l8 9h12v7l14 15-14 15v7h-12l-8 9H37l-8-9H17v-7z" fill="#3b2632" stroke="#51392d" stroke-width="3"/>
+<path d="M5 35 20 21v-6h11l8-8h222l8 8h11v6l15 14-15 15v6h-11l-8 8H39l-8-8H20v-6z" fill="url(#plum)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M26 26v-6h9l7-8h216l7 8h9v6m0 20v6h-9l-7 7H42l-7-7h-9v-6" fill="none" stroke="#ddb983" stroke-width="1"/>
+<use href="#knot"/><use href="#knot" transform="translate(300) scale(-1 1)"/>
+</svg>

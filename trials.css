@@ -565,6 +565,23 @@
 }
 .trial .gardenPanel{max-width:calc(73svh * 1.75);margin-inline:auto}
 
+@media (min-width:801px) {
+  .trial:has(.compare) #work:has(.gardenTools) {
+    grid-template-rows:calc(5.3em + 8px) minmax(0,1fr);
+  }
+  .trial #work .gardenTools {
+    position:static;display:grid;grid-template-columns:minmax(0,1fr) 10em;
+    align-items:center;gap:.65em;padding:.3em .5em;
+  }
+  .trial .gardenTools #hint {grid-column:2;width:100%;white-space:nowrap}
+  .trial #work .gardenTools + .compare {container-type:size;align-content:start}
+  .trial #work .gardenTools + .compare h3 {margin-top:.2em}
+  .trial #work .gardenTools + .compare .gardenPanel {
+    max-height:calc(100cqh - 2.2em);
+    max-width:min(127.75svh,calc((100cqh - 2.2em) * 1.75));
+  }
+}
+
 /* 01-M: the two paintings stay registered while the last difference is read. */
 .trial .gardenPanel { overflow:clip }
 .trial .compare h3 small {
@@ -744,4 +761,22 @@
   .trial .rhythm::before {animation:none}
   .trial .hit-ripple {animation:none;opacity:.8}
   .trial .last-find::after {animation:none}
+}
+
+.trial[data-n="0"] header #trialClock {
+  position:static; width:auto; height:auto; min-width:7em; margin-inline:auto;
+  display:flex; align-items:baseline; justify-content:center; gap:.46em;
+  padding:.36em .8em; border:3px double #c4a578; border-radius:2em;
+  background:#344a49; color:#fff1c6; overflow:visible; animation:none;
+}
+.trial[data-n="0"] header #trialClock[hidden],.trial[data-n="0"] header #trialClock :is(i),
+.trial[data-n="0"] header #trialClock::before,.trial[data-n="0"] header #trialClock::after {display:none}
+.trial[data-n="0"] header #trialClock strong {font:650 1.4em/1 var(--font-ui);font-variant-numeric:tabular-nums}
+.trial[data-n="0"] header #trialClock[data-level="final"] {background:#784139}
+.trialGuide strong:empty {display:none}
+.trial .merge canvas {aspect-ratio:3/4;background:transparent url(art/ui/cup-case.svg) center / 100% 100% no-repeat;border:solid transparent;border-width:8px 9px 11px;background-origin:border-box;border-radius:9px}
+@media(min-width:801px){
+  .trial .merge {grid-template-columns:minmax(120px,175px) min(45cqw,calc((100cqh - 1rem)*.75)) minmax(165px,218px);justify-content:center;gap:clamp(18px,2.2vw,38px)}
+  .trial .merge .drop-kit {gap:1em;padding:1.4em .75em}
+  .trial[data-n="3"]:has(:is(.merge,.gardenService)) #status:not(:empty) {position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:4;padding:.48em 1.3em;border:3px double #c6a66f;border-radius:2em;background:#493c31;color:#fff2d8;font:600 clamp(14px,1.2vw,19px)/1.4 var(--font-reading);pointer-events:none}
 }

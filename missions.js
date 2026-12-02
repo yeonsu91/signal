@@ -802,11 +802,14 @@ const tasteFamilies = [
   ["plum", "plum", "plum", "plum"],
   ["begonia", "peony", "rose", "peach"],
 ];
+function tasteSource(key) {
+  return "art/taste/" + key + (key === "bronze" ? ".png" : ".webp");
+}
 function tasteImage(key, label = "") {
-  return '<img class="item" src="art/taste/' + key + '.webp" alt="' + label + '">';
+  return '<img class="item" src="' + tasteSource(key) + '" alt="' + label + '">';
 }
 function mergeGame(w) {
-  const W = 460,
+  const W = 270,
     H = 360,
     sizes = [44, 56, 67, 80],
     seq = [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0];
@@ -826,9 +829,7 @@ function mergeGame(w) {
     showingService = false;
   w.innerHTML =
     '<div class="merge"><aside class="drop-kit"><h3>다음 아이템</h3><div id="upcoming"></div>' +
-    '<strong id="mergeScore">0점</strong>' +
-    btn("release", "아이템 투하", "primary") +
-    '</aside><canvas id="bin" width="460" height="360" tabindex="0" aria-label="합성판. 좌우 방향키로 이동하고 스페이스로 투하"></canvas>' +
+    '</aside><canvas id="bin" width="270" height="360" tabindex="0" aria-label="합성판. 좌우 방향키로 이동하고 스페이스로 투하"></canvas>' +
     '<aside class="cup-growth"><h3>술잔 성장 순서</h3><ol>' +
     tasteFamilies[0]
       .map(
@@ -869,7 +870,7 @@ function mergeGame(w) {
   observer.observe(cv);
   for (const key of new Set(tasteFamilies.flat())) {
     const im = new Image();
-    im.src = "art/taste/" + key + ".webp";
+    im.src = tasteSource(key);
     images.set(key, im);
   }
   function shape(f, l) {
@@ -882,7 +883,6 @@ function mergeGame(w) {
   function info() {
     const f = seq[count % seq.length];
     upcoming.innerHTML = tasteImage(tasteFamilies[f][0]) + "<span>" + familyNames[f] + "</span>";
-    $("#mergeScore").textContent = score + "점";
     growth.forEach((li, i) => {
       li.classList.toggle("reached", i <= highest);
       if (i === highest) li.setAttribute("aria-current", "step");
@@ -921,7 +921,6 @@ function mergeGame(w) {
     pos(e);
     drop();
   };
-  $("#release").onclick = drop;
   function keydown(e) {
     if (
       run.phase !== "play" ||
@@ -987,8 +986,8 @@ function mergeGame(w) {
     }
     if (p.y >= H - p.s.height / 2) {
       p.y = H - p.s.height / 2;
-      p.vy = p.vy > 32 ? -p.vy * 0.18 : Math.min(0, p.vy);
-      p.vx *= 0.89;
+      p.vy = p.vy > 22 ? -p.vy * 0.32 : Math.min(0, p.vy);
+      p.vx *= 0.96;
     }
   }
   function separate(p, q) {
@@ -1012,7 +1011,7 @@ function mergeGame(w) {
     p.y -= ny * high * share;
     q.x += nx * high * (1 - share);
     q.y += ny * high * (1 - share);
-    const v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+    const v = 1.18 * ((q.vx - p.vx) * nx + (q.vy - p.vy) * ny);
     if (v < 0) {
       p.vx += v * nx * share;
       p.vy += v * ny * share;
@@ -1028,12 +1027,12 @@ function mergeGame(w) {
     p.s = shapes[p.f][p.l];
     p.x = clampX((p.x + q.x) / 2, p.s);
     p.y = Math.min(H, base) - p.s.height / 2;
-    p.vy = -35;
+    p.vy = -60;
     p.vx = (p.vx + q.vx) / 2;
     pieces.splice(index, 1);
     score += 10 * p.l;
     if (p.f === 0) highest = Math.max(highest, p.l);
-    say(p.l > 1 ? "연쇄 합성! · " + (p.l + 1) + "단계" : "같은 재료가 합쳐졌어요.");
+    say("");
     info();
     tone(330 * 1.27 ** p.l, 0.28);
     if (p.f === 0 && p.l === 3) {
@@ -1050,7 +1049,7 @@ function mergeGame(w) {
   }
   function physics(dt) {
     for (const p of pieces) {
-      p.vy += 620 * dt;
+      p.vy += 465 * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       contain(p);
@@ -1081,7 +1080,7 @@ function mergeGame(w) {
         );
         warning = jam ? warning + dt : 0;
         if (warning > 1.5) {
-          failTrial("상자가 가득 찼어요", score + "점 · 같은 재료를 모아 자리를 만들어 보세요.");
+          failTrial("상자가 가득 찼어요", "같은 재료를 모아 자리를 만들어 보세요.");
           return;
         }
       } else if (trialTime() - goalAt >= 1.0) {
@@ -1136,7 +1135,7 @@ function mergeGame(w) {
     );
   }
   function serve() {
-    say("목표 술잔 완성!");
+    say("");
     w.innerHTML =
       '<div class="service gardenService"><div class="serviceScenery" aria-hidden="true">' +
       '<i class="fenceLight"></i><i class="sunsetLight"></i><span class="servedCup">' +
@@ -1188,7 +1187,7 @@ function mergeGame(w) {
   }
   info();
   frame = requestAnimationFrame(tick);
-  say("술잔을 한곳에, 다른 재료는 양옆에 모아 보세요.");
+  say("");
 }
 
 function paintGarden(panel, after) {

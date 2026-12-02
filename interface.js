@@ -23,18 +23,20 @@ function iconImage(key) {
 function showQuest(e) {
   const layer = $("#questLayer");
   const intro = e?.type === "returnQuest" || (e?.id === "P02" && e.i === returnQuest.reaction);
+  const previous = e?.shot === "endGarden" && e.who === "나" ? events[state.pos - 1] : null;
+  const reaction = previous && previous.shot === e.shot && previous?.words === "귀환 실패";
   const notice = e?.who === "시스템" && e.type === "line";
-  if (!intro && !notice) {
+  if (!intro && !notice && !reaction) {
     layer.hidden = true;
     layer.replaceChildren();
     delete layer.dataset.key;
     return;
   }
-  const words = e.words;
+  const words = reaction ? previous.words : e.words;
   const prize = !intro && words.includes("획득");
   const score = e.id === "10-B";
   const task = ["02-A", "04-A"].includes(e.id) || /연주하세요|가져다주세요/.test(words);
-  const key = intro ? "P02-return" : e.id + "-" + e.i;
+  const key = intro ? "P02-return" : e.id + "-" + (reaction ? previous.i : e.i);
   if (key !== layer.dataset.key) {
     layer.dataset.key = key;
     const withMedal = intro || (!score && !task);
@@ -57,14 +59,14 @@ function showQuest(e) {
       : '<section class="quest-face">' + heading + artHTML +
         '<p class="quest-objective">' + esc(objective) + '</p><div class="quest-progress"></div></section>';
     layer.hidden = false;
-    const finalAttempt = e.shot && words === "귀환 실패";
+    const finalAttempt = !reaction && e.shot && words === "귀환 실패";
     const alreadyHeard = finalAttempt && state.lastReturnNotice === e.i;
     if (e.shot && withMedal) layer.querySelector(".quest-progress").textContent = state.collected.length + " / 5";
     if (finalAttempt && !alreadyHeard) {
       state.lastReturnNotice = e.i;
       save();
     }
-    if (!alreadyHeard && sound && ac && !(intro && e.i !== returnQuest.first)) {
+    if (!reaction && !alreadyHeard && sound && ac && !(intro && e.i !== returnQuest.first)) {
       const notes = words === "귀환 실패" ? [392, 293.66] : [523.25, 659.25, 783.99];
       notes.forEach((f, i) => tone(f, 0.32 + i * 0.08, ac.currentTime + i * 0.085, 0.032, "sine"));
     }

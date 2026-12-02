@@ -46,7 +46,7 @@ function mountWardrobe(w, options) {
     '<section class="ward-cabinet" aria-label="옷장"><div class="ward-panel">'+
     '<div class="ward-tabs" role="group" aria-label="부위 선택"></div>'+
     '<div class="ward-window"><button class="ward-arrow previous" aria-label="이전 아이템"></button><button class="ward-pick" aria-label="아이템 선택"><img alt="" draggable="false"></button><button class="ward-arrow next" aria-label="다음 아이템"></button></div>'+
-    '<div class="ward-caption"><div class="ward-item-line"><small class="ward-count"></small><span class="ward-worn"></span></div><h3 class="ward-name"></h3><p class="ward-texture"></p></div>'+
+    '<div class="ward-caption"><div class="ward-item-line"><small class="ward-count"></small><span class="ward-worn"></span></div><h3 class="ward-name"></h3></div>'+
     '<div class="ward-feedback" aria-live="polite" hidden><strong></strong><p></p><button type="button" class="ward-quote">관련 시구 다시 보기</button></div>'+
     '<div class="ward-bottom"><button type="button" class="ward-clear"></button><button type="button" class="ward-finish" id="dressed">코디 완성</button></div></div></section>'+
     '<span class="ward-live" role="status" aria-live="polite"></span></div>';
@@ -57,7 +57,7 @@ function mountWardrobe(w, options) {
   doll.style.aspectRatio=body.size.join(" / ");
   node(".ward-verse strong").textContent=scene.role;
   node(".ward-verse p").textContent=scene.excerpt;
-  node(".ward-verse span").textContent=sceneId==="su"?scene.supplement:scene.context;
+  node(".ward-verse span").textContent=sceneId==="su"?scene.supplement:(scene.context || "");
   const warmed=new Set();
   function preload(id) {
     if(!id||warmed.has(id))return;
@@ -131,6 +131,7 @@ function mountWardrobe(w, options) {
     const id=cardIds()[index];
     node(".ward-worn").textContent=(displayed||outfit)[part.key]===id?"착용 중":"";
     clear.hidden=body.defaults[part.key]!==null||!outfit[part.key]||locked;
+    clear.toggleAttribute("data-hand",part.key==="hand");
     clear.textContent=part.key==="hand"?"손 비우기":"벗기";
   }
   function flash(target){
@@ -164,7 +165,7 @@ function mountWardrobe(w, options) {
     if(fit.grip)preload(fit.grip[0]);
     if(fit.continuation)preload(fit.continuation[0]);
     picker.setAttribute("aria-label",item.name+" 선택. 캐릭터에 끌어 놓거나 선택 후 캐릭터를 누르세요.");
-    node(".ward-name").textContent=item.name;node(".ward-texture").textContent=item.texture;
+    node(".ward-name").textContent=item.name;
     node(".ward-count").textContent=part.label+"　"+(index+1)+" / "+ids.length;
     for(const el of w.querySelectorAll(".ward-arrow"))el.disabled=ids.length<2||locked;
     badge();

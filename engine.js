@@ -100,6 +100,8 @@ let state = null,
   renderVersion = 0;
 const wardrobePreview = location.hash === "#wardrobe-preview";
 const poemPreview = location.hash === "#ci-preview";
+const endingPreview = location.hash === "#ending-review" &&
+  (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
 let testingMission = false;
 const saveKey = wardrobePreview ? "poetry-signal-wardrobe-preview" : "poetry-signal-li-v5.1";
 const esc = (s) =>
@@ -134,7 +136,7 @@ function loadGame() {
         const former = previousEnding[s.pos - endingStart];
         if (!former) return null;
         let offset = 0;
-        if (former.type === "end" || s.ending) offset = events.length - endingStart - 1;
+        if (former.type === "end" || s.ending) offset = 18;
         else if (former.id === "09-A") offset = former.i < 6 ? 0 : former.i === 6 ? 2 : former.i === 7 ? 3 : former.i === 8 ? 4 : 5;
         else if (former.id.startsWith("09-")) offset = 8;
         else if (former.id === "10-A") offset = 12;
@@ -142,6 +144,25 @@ function loadGame() {
         else if (former.id === "10-C") offset = 17;
         s.pos = endingStart + offset;
         delete s.media;
+      }
+      if (s.eventVersion < 6) {
+        // The second half of the friend's line was inserted before the exam.
+        const examStart = events.findIndex(event => event.shot === "endExam");
+        if (s.pos >= examStart - 1) s.pos++;
+        const oldDurations = {endRecall:7.54, endLibrary:5, endExam:1.79, endPaper:7.17, endPen:.79, endHall:6.38};
+        if (s.media?.at > 0 && oldDurations[s.media.key])
+          s.media.fraction = Math.min(1, s.media.at / oldDurations[s.media.key]);
+      }
+      if (s.eventVersion < 7) {
+        const reaction = events.findIndex(event => event.shot === "endPaperHold");
+        if (s.pos >= reaction) s.pos++;
+      }
+      if (s.eventVersion < 8) {
+        const entry = events.findIndex(event => event.shot === "endHallEnter");
+        if (s.pos === entry) {
+          // The old corridor movie has been replaced. Enter at the new doorway.
+          delete s.media;
+        } else if (s.pos > entry) s.pos += 2;
       }
     }
     return s &&
@@ -160,7 +181,7 @@ function loadGame() {
   }
 }
 function save() {
-  if (!state || testingMission || poemPreview) return;
+  if (!state || testingMission || poemPreview || endingPreview) return;
   if (
     !onCover &&
     activeBg === actionOf(events[state.pos]) &&
@@ -176,7 +197,7 @@ function save() {
     state.media = { key: activeBg, at: 0, ended: true };
   }
   try {
-    localStorage.setItem(saveKey, JSON.stringify({ ...state, eventVersion: 5 }));
+    localStorage.setItem(saveKey, JSON.stringify({ ...state, eventVersion: 8 }));
   } catch {
     toast("이 브라우저에서 진행을 저장할 수 없어요.");
   }
@@ -233,7 +254,7 @@ let upcomingEndingImage = null;
 function prepareEndingImage(event) {
   if (!event?.shot || event.shot === activeBg) return null;
   const suffix = films.has(event.shot) ? (stillMode ? "Hold" : "Start") : "";
-  const url = art(event.shot + suffix);
+  const url = art(event.type === "end" ? "ending-after-rain" : event.shot + suffix);
   if (upcomingEndingImage?.url !== url) upcomingEndingImage = prepareSceneImage(url);
   return upcomingEndingImage;
 }
@@ -265,7 +286,7 @@ const films = new Set([
     "windowLook",
     "windowDrop",
   ],
-  "endListening", "endAnswerListen", "endGreeting", "endTeach", "endClose", "endRecall", "endLibrary", "endExam", "endPaper", "endPen", "endHall",
+  "endListening", "endAnswerListen", "endGreeting", "endTeach", "endClose", "endRecall", "endLibrary", "endExam", "endPaper", "endPen", "endHallEnter", "endHall",
   "ciDay", "ciReturn", "ciListen", "ciReply", "ciRain",
   "leafDetail",
   "emptyChair",
@@ -287,16 +308,17 @@ const films = new Set([
   "eaves",
 ]);
 function weather(type) {
-  let w = $("#weather");
+  const w = $("#weather");
+  const coverLights = type === "light" && w.dataset.bg === "cover-mentors";
   w.className = type;
   w.innerHTML = type
     ? Array.from(
         { length: type === "rain" ? 36 : 15 },
         (_, i) =>
           '<i style="left:' +
-          ((i * 67) % 101) +
+          (coverLights ? 5 + i * 6.6 : (i * 67) % 101) +
           "%;animation-delay:-" +
-          i * 0.74 +
+          (coverLights ? ((i * 7) % 15) * 8 / 15 : i * 0.74) +
           's"></i>',
       ).join("")
     : "";
@@ -393,7 +415,7 @@ function setScene(bg, play = true) {
   if (bg !== "ciDay" && restore?.at > 0)
     film.onloadedmetadata = () => {
       film.currentTime = Math.min(
-        restore.at,
+        restore.fraction == null ? restore.at : restore.fraction * film.duration,
         Math.max(0, film.duration - 0.04),
       );
     };
@@ -502,18 +524,14 @@ function cover() {
   soundscape(null);
   state = null;
   testingMission = false;
-  setScene("lake", false);
+  setScene("cover-mentors", false);
   weather("light");
   const saved = loadGame();
   view.innerHTML =
-    '<section class="cover"><div class="portraits">' +
-    [0, 1, 2, 3, 4]
-      .map((i) => '<img alt="" src="' + art("poet" + i) + '">')
-      .join("") +
-    '</div><div class="word"><small>송나라 오감 시뮬레이션</small><h1 class="title">詩<i>:</i>그널</h1><div class="actions">' +
+    '<section class="cover"><div class="word"><small>송나라 오감 시뮬레이션</small><h1 class="title">詩<i>:</i>그널</h1><div class="actions">' +
     btn("new", "시작하기", "primary") +
     (saved ? btn("resume", "이어가기") : "") +
-    '</div></div><p class="credit">佳悠 · 중국고전시가</p></section>';
+    '</div></div><p class="credit"><span lang="en">made by</span> <b lang="zh-Hant">佳悠</b></p></section>';
   $(".cover .title").onclick = (event) => {
     if (event.shiftKey && crypto.subtle) openTestMenu();
   };
@@ -1046,10 +1064,10 @@ function render() {
     c.innerHTML = dialogue(...scenes["ABCDE"[state.memory]][e.i]);
   } else if (e.type === "end") {
     c.innerHTML =
-      '<section class="end sceneFade"><small>이청조 편 · 끝</small><h1>詩:그널</h1><p class="serif">시가 끝난 뒤에도 남는 것.</p><div class="actions">' +
+      '<section class="end sceneFade"><div class="ending-copy"><small>詩:그널　·　이청조 편</small><h1>비 그친 뒤</h1><p>어제라면 그냥 지나쳤을 꽃잎 한 장.<br>오늘은 걸음을 멈추고, 어느 가지에서 왔는지 올려다본다.</p><div class="actions">' +
       btn("other", "다른 스승 만나기") +
       btn("again", "다시 플레이하기", "primary") +
-      "</div></section>";
+      "</div></div></section>";
     $("#again").onclick = cover;
     $("#other").onclick = () => {
       state.pos = events.findIndex((x) => x.type === "teachers");
@@ -1070,7 +1088,7 @@ function render() {
       (e.words === "타임슬립" ? "slip" : "") +
       '">' +
       notes +
-      btn("next", e.words === "필기" ? "필기를 덮는다" : "다음 장면", "glass") +
+      (e.words === "타임슬립" ? "" : btn("next", e.words === "필기" ? "필기를 덮는다" : "다음 장면", "glass")) +
       "</div>";
   } else {
     let extra = e.id === "P01" && e.i > 0 && e.i < 4 ? phone(e) : "";
@@ -1086,6 +1104,7 @@ function render() {
         btn("next", enter ? e.words : "확인", "quest-confirm", enter ? "door" : "next") + "</div>";
     } else c.innerHTML = extra + dialogue(e.who, e.words);
   }
+  if (e.shot === "endPaperHold") cleanup = buildFinalExam(c, e.shot);
   const upcoming = events[nextPosition()];
   if (upcoming?.type === "mission" && $("#next")) {
     const [label, motif] = missionVerbs[upcoming.n];
@@ -1093,6 +1112,7 @@ function render() {
   }
   const b = $("#next");
   if (b) {
+    if (e.shot === "endHallEnterHold") b.textContent = "휴대전화를 내린다";
     if (e.shot === "endClose") b.textContent = "눈을 감는다";
     if (["endClose", "endGreeting", "endTeach"].includes(e.shot) && !film.hidden && !film.ended) {
       b.disabled = true;

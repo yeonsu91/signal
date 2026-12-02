@@ -86,7 +86,6 @@ const wardrobeScenes = {
     poet: "이청조", title: "점강순", row: 29, role: "그네에서 막 내려온 젊은 이청조", body: "li",
     excerpt: "薄汗輕衣透。\n見客入來，襪剗金釵溜。",
     translation: "옅은 땀이 얇은 옷에 배어든다.\n손님이 들어오는 것을 보고, 버선발로 금비녀 흘리며 달아난다.",
-    context: "금비녀가 미끄러지기 직전, 그네 곁에 선 모습입니다.",
     supplement: "옷의 색과 치마 주름은 게임의 복식 설정입니다. 매실은 다음 문가 장면에 등장합니다.",
     example: {top:"thin-robe", bottom:"fine-skirt", feet:"socks", hair:"gold-pin", hand:null},
     required: {"thin-robe":"「薄汗輕衣透」 옅은 땀이 밴 옷깃을 살펴보세요.", socks:"「襪剗」은 신발을 벗고 버선만 신은 발입니다.", "gold-pin":"「金釵溜」의 비녀가 아직 머리에 있는 순간입니다."},

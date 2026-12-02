@@ -90,3 +90,14 @@
 .ward-doll.is-over .ward-look {filter:drop-shadow(0 0 5px #ffe5a2)}
 .ward-zone:focus-visible {border:2px solid #ffe8ad;border-radius:36%;background:transparent}
 @media(prefers-reduced-motion:reduce){.ward-room *, .ward-drag{scroll-behavior:auto}}
+
+.ward-caption {min-height:3.5em;gap:.35em;padding-block:.35em .6em}
+.ward-verse span:empty {display:none}
+.ward-room .ward-clear,.ward-room .ward-clear:hover {
+  left:2%;width:clamp(46px,11cqw,68px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 42% 30%,#fff7e5eb,#d9c6a8ea);
+  border:3px double #9f876b;box-shadow:0 2px 5px #482f272e;
+  color:#665044;text-shadow:none;font:600 clamp(10px,2cqw,13px)/1.1 var(--font-reading);
+}
+.ward-clear::before{content:"";display:block;height:36%;margin:0 auto 3%;background:url(art/ui/return.svg) center/contain no-repeat}
+.ward-clear[data-hand]::before{background-image:url(art/ui/empty-hand.svg)}

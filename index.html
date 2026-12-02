@@ -48,11 +48,17 @@
     <script src="wardrobe.js"></script>
     <script src="trials.js"></script>
     <script>
-      if (wardrobePreview || poemPreview) {
+      if (wardrobePreview || poemPreview || endingPreview) {
         state = {name:"제자",memory:0,collected:[0,1,2,3],pos:events.findIndex(e=>e.type==="mission" && e.n===4)};
-        if (poemPreview) {
+        if (poemPreview || endingPreview) {
           state.records = {4:{kind:"wardrobe"}};
           state.collected.push(4);
+        }
+        if (endingPreview) {
+          const shot = new URLSearchParams(location.search).get("shot");
+          if (shot === "hall") state.pos = events.findIndex(e => e.shot === "endPaperHold");
+          else if (shot === "exam") state.pos = events.findIndex(e => e.shot === "endDesk" && e.i === 2);
+          else state.pos = events.findIndex(e => e.id === "05-C" && e.i === 3);
         }
         render();
       } else cover();

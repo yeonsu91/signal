@@ -16,10 +16,15 @@ const finalChapters = [
   ["09-D", "garden", [["endRecall"]]],
   ["10-A", "desk", [
     ["endLibrary"],
-    ["endDesk", "친구", "야 너 시험 보러 안가냐? 우리 늦겠어. 잠깐, 너 우냐?ㅋㅋ 공부를 아무리 안해도 우는 건 에바지"],
+    ["endDesk", "친구", "야 너 시험 보러 안가냐? 우리 늦겠어."],
+    ["endDesk", "친구", "잠깐, 너 우냐?ㅋㅋ 공부를 아무리 안해도 우는 건 에바지"],
   ]],
-  ["10-B", "exam", [["endExam"], ["endPaper"], ["endPen"]]],
-  ["10-C", "exam", [["endHall"], ["endHallHold", "화면", "詩:그널"]]],
+  ["10-B", "exam", [["endExam"], ["endPaper"], ["endPaperHold", "나", "답이 다 보이잖아...?"], ["endPen"]]],
+  ["10-C", "exam", [
+    ["endHallEnter"],
+    ["endHallEnterHold", "나", "시험 엄청 빨리 보고 나왔네. 내가 무슨 꿈을 꾼거지..."],
+    ["endHall"], ["endHallHold", "화면", "詩:그널"],
+  ]],
 ];
 const finalQuestions = [
   ["비바람이 지난 뒤 해당화는 어떻게 달라졌는가?", ["꽃과 잎 모두 그대로다", "꽃이 늘고 잎이 줄었다", "푸른 잎은 무성해지고 붉은 꽃은 줄었다", "꽃과 잎 모두 시들었다"], 2],
@@ -33,31 +38,66 @@ function buildFinalExam(container, shot) {
   const sheet = document.createElement("article");
   sheet.className = "final-exam";
   sheet.setAttribute("aria-label", "중국고전시가2 기말고사");
-  sheet.innerHTML = '<div class="exam-print-window"><div class="exam-print"><h2>중국고전시가2 기말고사</h2>' +
-    finalQuestions.map(([question, choices], i) =>
-      '<section><h3>' + (i+1) + '. ' + esc(poems[i].title) + '</h3><p lang="zh-Hant">' +
-      esc(poems[i].zh) + '</p><h4>' + esc(question) + '</h4><ol>' +
-      choices.map((choice, j) => '<li>' + numbers[j] + ' ' + esc(choice) + '</li>').join("") +
-      '</ol></section>').join("") + '</div></div><output aria-live="polite"></output>';
-  container.append(sheet);
-  const print = sheet.querySelector(".exam-print"), items = print.querySelectorAll("section");
-  const answer = sheet.querySelector("output");
-  let last = -1, frame;
+  const ring = '<span class="exam-target" aria-hidden="true"></span><svg class="exam-ring" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" pathLength="1"/></svg>';
+  const sections = finalQuestions.map(([question, choices, correct], i) =>
+    '<section><h3>' + (i + 1) + '. ' + esc(poems[i].title) + '</h3><p lang="zh-Hant">' +
+    esc(poems[i].zh) + '</p><h4>' + esc(question) + '</h4><ol>' +
+    choices.map((choice, j) => '<li><span class="exam-number"><span>' + numbers[j] +
+      '</span>' + (j === correct ? ring : '') + '</span><span class="exam-choice">' + (j === correct ? '<span class="exam-laser">' + esc(choice) + '</span>' : esc(choice)) + '</span></li>').join("") +
+    '</ol></section>');
+  sheet.innerHTML = '<div class="exam-print"><h2>중국고전시가2 기말고사</h2><div class="exam-columns"><div>' +
+    sections.slice(0, 2).join("") + '</div><div>' + sections.slice(2, 4).join("") +
+    '</div></div>' + sections[4] + '</div><output aria-live="polite" class="exam-announcement"></output>';
+  container.prepend(sheet);
+  const print = sheet.querySelector(".exam-print"), rings = sheet.querySelectorAll(".exam-ring");
+  const targets = sheet.querySelectorAll(".exam-target");
+  const lasers = sheet.querySelectorAll(".exam-laser");
+  const announcement = sheet.querySelector("output");
+  const clamp = t => Math.max(0, Math.min(1, t));
+  const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  let request, active = -1, lastTime = -1, lastWidth = -1;
   function follow() {
-    const time = film.currentTime || 0;
-    const reading = shot === "endPaper";
-    const i = reading ? Math.min(4, Math.floor(time / 1.4)) : shot === "endPen" ? 4 : 0;
-    if (shot === "endExam") sheet.hidden = time < 40 / 24;
-    if (i !== last) {
-      print.style.transitionDuration = last < 0 || Math.abs(i - last) > 1 ? "0s" : "";
-      last = i;
-      print.style.transform = 'translateY(-' + (i ? items[i].offsetTop : 0) + 'px)';
-      const [,options,j] = finalQuestions[i];
-      answer.textContent = numbers[j] + ' ' + options[j];
+    request = requestAnimationFrame(follow);
+    const t = film.currentTime || 0, width = sheet.clientWidth;
+    if (t === lastTime && width === lastWidth) return;
+    lastTime = t;
+    lastWidth = width;
+    // Project the printed sheet onto the four tracked corners in the 600 × 450 shot reference.
+    const tilt = shot === "endExam" ? ease((Math.floor(t * 24) - 50) / 53) : 1;
+    const lerp = (a, b) => a + (b - a) * tilt;
+    const top = lerp(411, 174), bottom = lerp(650, 423);
+    const left = lerp(185, 177), foot = lerp(41, 106);
+    const nearWidth = lerp(505, 356), farWidth = lerp(216, 224);
+    const ratio = farWidth / nearWidth, scale = width / 600;
+    print.style.transform = 'matrix3d(' + [
+      scale * farWidth / 650, 0, 0, 0,
+      scale * (foot * ratio - left) / 850, scale * (bottom * ratio - top) / 850, 0, (ratio - 1) / 850,
+      0, 0, 1, 0, left * scale, top * scale, 0, 1,
+    ].join(",") + ')';
+    sheet.style.visibility = shot === "endExam" && t < 8 / 24 ? "hidden" : "visible";
+    sheet.style.opacity = shot === "endPen" ? 1 - ease((t * 24 - 56) / 24) : 1;
+    // Keep completed sweeps on the sheet through the reaction and pen lift.
+    const answerTime = shot === "endExam" ? 0 : shot === "endPaper" ? t : 15;
+    lasers.forEach((laser, index) => {
+      const progress = ease((answerTime - index * 3 - 1.1) / .86);
+      laser.style.setProperty("--sweep", (progress * 100).toFixed(2) + "%");
+    });
+    if (shot !== "endPaper") return;
+    const i = Math.min(4, Math.floor(t / 3)), beat = t - i * 3;
+    if (i !== active) {
+      if (active >= 0) {
+        rings[active].style.opacity = 0;
+        targets[active].style.opacity = 0;
+      }
+      active = i;
+      announcement.textContent = (i + 1) + '번 문항, ' + numbers[finalQuestions[i][2]];
     }
-    answer.hidden = !reading || time >= 7 || time % 1.4 < .13;
-    frame = requestAnimationFrame(follow);
+    const lock = ease(beat / .44);
+    targets[i].style.opacity = .8 * lock * (1 - ease((beat - .44) / .35));
+    targets[i].style.transform = 'translate(-50%,-50%) scale(' + (1.23 - .23 * lock) + ')';
+    rings[i].style.opacity = clamp((beat - .3) / .15) * clamp((2.94 - beat) / .28);
+    rings[i].style.strokeDashoffset = 1 - ease((beat - .3) / .78);
   }
   follow();
-  return () => cancelAnimationFrame(frame);
+  return () => cancelAnimationFrame(request);
 }

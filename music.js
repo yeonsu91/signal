@@ -20,8 +20,9 @@ let scoreFade = 0,
   awardAudio = null;
 
 function scoreName(e) {
-  if (!e || e.id === "05-C") return "";
-  if (e.shot) return e.bg === "garden" && e.shot !== "endRecall" ? "evening-garden" : "";
+  if (!e) return "";
+  if (e.id === "05-C") return e.i === 2 || e.i === 3 ? roomScores.garden : "";
+  if (e.shot) return roomScores[e.bg];
   if (e.type === "mission" && e.n === 1) return "";
   if (e.words === "조용한 시간" || e.id === "10-C") return "drips";
   return roomScores[e.bg] || "";
@@ -31,22 +32,20 @@ function soundscape(e) {
   const key = scoreName(e);
   const audible = sound && !document.hidden && !!key;
   if (!sound || document.hidden || !e) stopAwardSound();
-  if (audible && !scorePlayers.has(key)) {
-    const media = new Audio("music/" + key + ".m4a");
+  const ambience = e?.bg === "garden" && e.shot && e.shot !== "endRecall";
+  const mix = new Map();
+  if (audible) mix.set(key, key === "drips" ? .39 : overlay.open ? .36 : .61);
+  if (audible && ambience) mix.set("evening-garden", overlay.open ? .12 : .21);
+  for (const name of mix.keys()) {
+    if (scorePlayers.has(name)) continue;
+    const media = new Audio("music/" + name + ".m4a");
     media.loop = true;
     media.volume = 0;
-    scorePlayers.set(key, { media, level: 0, target: 0 });
+    scorePlayers.set(name, { media, level: 0, target: 0 });
   }
   cancelAnimationFrame(scoreFade);
   for (const [name, track] of scorePlayers) {
-    track.target =
-      audible && name === key
-        ? name === "drips"
-          ? 0.39
-          : overlay.open
-            ? 0.36
-            : 0.61
-        : 0;
+    track.target = mix.get(name) || 0;
     if (track.target && track.media.paused) track.media.play().catch(() => {});
     if (!sound || document.hidden) {
       track.media.pause();

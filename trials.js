@@ -20,7 +20,7 @@ const trialInfo = [
         "긴 방울은 꼬리가 선에 닿을 때까지 누르세요.",
         "연습 모드에서는 나란히 오는 두 방울을 함께 누르고, 오동잎은 흘려보내세요.",
       ],
-      mainRule: rainPlaySeconds + "초 연주에서 정확도 " + rainClearPercent + "% 이상이면 클리어.",
+      mainRule: Math.round(rainPlaySeconds) + "초 연주에서 정확도 " + rainClearPercent + "% 이상이면 클리어.",
     },
     "RHYTHM CLEAR!",
     "잘 들었네.",
@@ -46,7 +46,6 @@ const trialInfo = [
         "합성판에서 재료를 떨어뜨릴 곳을 누르세요. 키보드는 ← → 키로 이동하고 스페이스 키로 떨어뜨립니다.",
         "같은 종류, 같은 단계의 재료 2개를 합치세요. 4단계 무늬 금잔을 만들면 서빙을 시작할 수 있습니다.",
       ],
-      mainRule: "본편은 합성 시간 제한 없음 · 서빙 35초",
     },
     "MISSION CLEAR!",
     "오, 잘했네!",
@@ -238,7 +237,7 @@ const trialInstructions = [
       "방울이 금색 선에 닿으면 그 아래에 표시된 키를 누르세요. 터치할 때는 레인 아래 버튼을 누르세요.",
       "긴 방울은 꼬리가 금색 선에 닿을 때까지 누르세요.",
     ].join("\n"),
-    rainPlaySeconds + "초 연주 · 정확도 " + rainClearPercent + "% 이상",
+    Math.round(rainPlaySeconds) + "초 연주 · 정확도 " + rainClearPercent + "% 이상",
   ],
   [
     "시 속의 향을 만들어요",
@@ -251,7 +250,7 @@ const trialInstructions = [
       "재료를 떨어뜨릴 곳을 누르세요. 종류와 단계가 같은 재료 2개가 닿으면 합쳐집니다.",
       "술잔을 합쳐 4단계 무늬 금잔을 만드세요.",
     ].join("\n"),
-    "합성은 무제한 · 서빙은 35초",
+    "",
   ],
 ];
 function trialGuide() {
@@ -360,7 +359,7 @@ function startWaterClock(seconds) {
   trial.limit = seconds;
   const t = trial,
     clock = $("#trialClock");
-  if (t.n === 0) $("#work .compare").append(clock);
+  if (t.n === 0) t.root.querySelector(".trialNav").before(clock);
   clock.hidden = false;
   clock.className = "waterClock";
   clock.innerHTML = "<span>남은 시간</span><strong></strong><i></i>";
@@ -432,7 +431,7 @@ function trialCheckpoint(label, seconds, begin, ready = false) {
       btn("serveReady", "준비 완료", "primary", "bowl"),
   );
   $("#serveReady").onclick = count;
-  say("목표 술잔 완성!");
+  say("");
 }
 function failTrial(title, message) {
   if (trial.phase !== "play") return;
@@ -574,13 +573,13 @@ function showTrialResult(r, celebrate = false) {
       trialInfo[n][2] +
       "</h2><p>" +
       esc(detail) +
-      "</p><p>" +
+      "</p>" + (n === 3 ? "" : "<p>" +
       r.score +
       "점" +
       (r.bonus
         ? " · 기본 " + r.base + " + 남은 " + r.remaining + "초 × 10"
         : "") +
-      "</p><blockquote>" +
+      "</p>") + "<blockquote>" +
       "이청조 “" +
       trialInfo[n][3] +
       "”</blockquote>" +

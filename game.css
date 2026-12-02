@@ -1652,11 +1652,11 @@ button:active {
 #stage.silentShot .rail:hover,#stage.silentShot .rail:focus-within,#stage.silentShot .visual > .glass:is(:hover,:focus-visible){opacity:1}
 .rail [aria-pressed=true]{background:#6a4b53;border-color:#e6c39a}
 #stage[data-beat="09-D-7"] #camera:after,
-#stage[data-beat="10-A-0"] #camera:after,
-#stage[data-beat="10-C-2"] #camera:after{content:"";position:absolute;inset:0;pointer-events:none}
+#stage:not(.final-chapter)[data-beat="10-A-0"] #camera:after,
+#stage:not(.final-chapter)[data-beat="10-C-2"] #camera:after{content:"";position:absolute;inset:0;pointer-events:none}
 #stage[data-beat="09-D-7"] #camera:after{animation:depart 2.3s .65s both}
-#stage[data-beat="10-A-0"] #camera:after{animation:eyesOpen .9s both}
-#stage[data-beat="10-C-2"] #camera:after{background:#161522;animation:quietEnd 2.3s both}
+#stage:not(.final-chapter)[data-beat="10-A-0"] #camera:after{animation:eyesOpen .9s both}
+#stage:not(.final-chapter)[data-beat="10-C-2"] #camera:after{background:#161522;animation:quietEnd 2.3s both}
 #stage[data-beat="10-C-end"] #backdrop{filter:brightness(.36)}
 #stage[data-beat="09-A-7"] .tokenboard{animation:lostLight .65s ease-out}
 @keyframes depart{0%{background:#fff4de00}48%{background:#fff4deed}100%{background:#24202aff}}
@@ -1693,8 +1693,6 @@ button:active {
 #stage[data-beat^="05-C-"] #film {object-fit:contain;background:#000}
 #stage[data-beat^="05-C-"] #backdrop {background-size:contain;background-repeat:no-repeat;background-color:#000}
 #stage[data-beat^="05-C-"] #idleDetail {background-size:contain;background-repeat:no-repeat}
-#stage:is([data-beat="05-C-0"],[data-beat="05-C-1"]) .rail {opacity:0;transition:opacity .16s}
-#stage:is([data-beat="05-C-0"],[data-beat="05-C-1"]) .rail:is(:hover,:focus-within) {opacity:1}
 
 /* The painted rails surround the full 3:2 movie aperture. */
 #poemFrame {display:none}
@@ -1758,16 +1756,34 @@ button:active {
 #stage.final-chapter #film {object-fit:contain;background:#000}
 #stage.final-chapter .forward:disabled {opacity:.42;cursor:default}
 #stage.final-chapter[data-shot="endHallHold"] #camera {filter:none}
-#stage.final-chapter .rail:not(:hover):not(:focus-within) {opacity:.35}
-#stage.final-chapter:is([data-shot="endRecall"],[data-shot="endLibrary"],[data-shot="endExam"],[data-shot="endPaper"],[data-shot="endPen"],[data-shot="endHall"]) .rail:not(:hover):not(:focus-within) {opacity:0}
-.final-exam {position:absolute;inset:0;margin:auto;width:min(100cqw,133.3333cqh);height:auto;aspect-ratio:4/3;pointer-events:none;container-type:inline-size}
-.exam-print-window {position:absolute;overflow:hidden;left:30%;top:11%;width:38%;height:76%;color:#332d25}
-.exam-print {position:relative;transition:transform .23s ease-in-out;font:500 clamp(12px,1.45cqw,20px)/1.45 var(--font-reading)}
-.exam-print h2 {text-align:center;font:650 1.45em var(--font-title);border-bottom:1px solid #685a4c;padding-bottom:.5em}
-.exam-print h3,.exam-print h4,.exam-print p,.exam-print ol {margin:.5em 0}
-.exam-print h3 {font-size:1.05em}
-.exam-print p {white-space:pre-line;font-family:var(--font-han);line-height:1.5}
-.exam-print ol {list-style:none;padding:0}
-.exam-print section {padding:.3em 0 2em}
-.exam-print h4,.exam-print li {filter:blur(.35px)}
-.final-exam output {position:absolute;top:52%;right:5%;max-width:45%;padding:.55em .8em;color:#effff8;background:#203b39e6;border-left:2px solid #b3e6d3;text-shadow:0 1px 2px #102b25;font:600 clamp(14px,1.65cqw,23px)/1.45 var(--font-reading)}
+@media (min-width:801px) {
+  #stage.final-chapter #film,
+  #stage:is([data-shot="ciReturn"],[data-shot="ciListen"],[data-shot="ciReply"]) #film {object-fit:cover}
+  #stage.final-chapter :is(#backdrop,#idleDetail),
+  #stage:is([data-shot="ciReturn"],[data-shot="ciListen"],[data-shot="ciReply"]) :is(#backdrop,#idleDetail) {background-size:cover}
+}
+.final-exam {position:absolute;inset:0;margin:auto;width:min(83.333333cqw,133.333333cqh);height:auto;aspect-ratio:4/3;pointer-events:none;overflow:hidden}
+.exam-print {position:absolute;inset:0 auto auto 0;width:650px;height:850px;overflow:hidden;transform-origin:0 0;padding:42px 70px 32px 40px;color:#51483b;font:500 15px/1.25 var(--font-reading)}
+.exam-print h2 {font:650 29px/1.4 var(--font-title);text-align:center;border-bottom:2px solid #887b69;padding-bottom:9px;}
+.exam-columns {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px}
+.exam-print section {padding:0 0 12px}
+.exam-print h3 {font:650 16px/1.2 var(--font-reading);margin:0 0 5px;}
+.exam-print p {font:500 13px/1.1 var(--font-han);white-space:pre-line;}
+.exam-print h4 {font:650 15px/1.25 var(--font-reading);margin:6px 0 4px;}
+.exam-print ol {list-style:none;padding:0;margin:0}
+.exam-print li {display:flex;align-items:baseline;gap:4px;font-size:14px;line-height:1.24}
+.exam-laser {
+  --sweep:0%;
+  padding-bottom:1px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(90deg,#079956,#12ca72 86%,#77ffaf 98%,#0eb765)
+    left bottom / var(--sweep) 2px no-repeat;
+}
+.exam-number {position:relative;display:inline-grid;place-items:center;align-self:baseline;flex:0 0 18px;height:18px;line-height:18px;font-family:var(--font-ui);font-size:17px}
+.exam-ring {position:absolute;left:50%;top:50%;width:27px;height:27px;transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke:#08b863;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;opacity:0;filter:drop-shadow(0 0 1px #005c38) drop-shadow(0 0 2px #a4ffb9)}
+.exam-target {position:absolute;left:50%;top:50%;width:29px;height:29px;opacity:0;pointer-events:none;background:linear-gradient(#07844a,#07844a) center top/1.5px 4px,linear-gradient(#07844a,#07844a) center bottom/1.5px 4px,linear-gradient(#07844a,#07844a) left center/4px 1.5px,linear-gradient(#07844a,#07844a) right center/4px 1.5px;background-repeat:no-repeat}
+.exam-print > section {display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid #9a8e80;padding-top:10px}
+.exam-print > section h3,.exam-print > section p {grid-column:1}
+.exam-print > section h4 {grid-column:2;grid-row:1;margin-top:0}
+.exam-print > section ol {grid-column:2;grid-row:2}
+.exam-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

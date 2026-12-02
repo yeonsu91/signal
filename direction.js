@@ -140,7 +140,7 @@ function dissolveFromPrevious(nextBg) {
   const camera = $("#camera").getBoundingClientRect();
   canvas.width = Math.min(1440, Math.round(stage.width));
   canvas.height = Math.round((stage.height * canvas.width) / stage.width);
-  const fit = activeBg.startsWith("ci") || activeBg.startsWith("end") ? Math.min : Math.max;
+  const fit = getComputedStyle(film).objectFit === "contain" ? Math.min : Math.max;
   const ratio = fit(
     camera.width / film.videoWidth,
     camera.height / film.videoHeight,
@@ -225,6 +225,11 @@ const clothRegions = {
   springLaugh: [39, 58],
   ciListen: [44, 72],
   ciReply: [44, 72],
+  endListening: [44, 72],
+  endGreeting: [44, 72],
+  endTeach: [44, 72],
+  endAnswerListen: [44, 72],
+  endClose: [44, 72],
   eaves: [42, 74],
   porchWave: [44, 73],
   porchSeat: [46, 72],
