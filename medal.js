@@ -88,7 +88,6 @@ let medalSerial = 0;
 function medalGraphic(
   parts,
   center = false,
-  interactive = false,
   newPiece = -1,
   detail = -1,
 ) {
@@ -151,16 +150,6 @@ function medalGraphic(
       if (detail >= 0 && detail !== i) return "";
       const active = i === 5 ? center : parts.includes(i);
       const [x, y] = positions[i];
-      const attr =
-        interactive && i < 5
-          ? ' tabindex="0" role="button" data-slot="' +
-            i +
-            '" aria-label="' +
-            poems[i].sense +
-            ' 자리"'
-          : i === 5
-            ? ' data-center=""'
-            : "";
       const fig =
         i < 5
           ? '<g class="engraving" transform="translate(' +
@@ -209,11 +198,8 @@ function medalGraphic(
           : "";
       return (
         '<g class="medal-piece ' +
-        (interactive && i < 5 ? "socket " : "") +
         (i === newPiece ? "arriving" : "") +
-        '"' +
-        attr +
-        ">" +
+        (i === 5 ? '" data-center>' : '">') +
         '<path class="inlay-face" d="' +
         d +
         '" fill="' +
@@ -281,8 +267,7 @@ function medalGraphic(
   return (
     '<svg class="memory-medal" xmlns="http://www.w3.org/2000/svg" viewBox="' +
     box +
-    '" ' +
-    (interactive ? 'role="group"' : 'role="img"') +
+    '" role="img"' +
     ' aria-label="오감 퍼즐판"><defs>' +
     defs +
     "</defs>" +
@@ -294,6 +279,46 @@ function medalGraphic(
     (detail < 0 ? rim : "") +
     "</svg>"
   );
+}
+
+function showEchoPiece(c) {
+  c.innerHTML = '<section class="mission med"><header><div><small>처마 아래</small><h2>마지막 조각 · 여운</h2></div></header>' +
+    '<div class="echo-board"><div class="echo-action"></div><div class="echo-medal"></div></div>' +
+    '<p role="status"></p></section>';
+  const board = c.querySelector(".echo-medal");
+  const action = c.querySelector(".echo-action");
+  const message = c.querySelector('[role="status"]');
+  function completed(animate) {
+    board.innerHTML = medalGraphic(state.collected, true, animate ? 5 : -1);
+    action.innerHTML = btn("next", "여운을 간직한다", "primary", "bookmark");
+    action.firstElementChild.onclick = next;
+    message.textContent = "귀환 퍼즐 완성";
+  }
+  if (state.echoPlaced) {
+    completed(false);
+    return;
+  }
+  board.innerHTML = medalGraphic(state.collected);
+  action.innerHTML = btn("centerpiece", "마지막 조각을 놓는다", "primary", "piece");
+  message.textContent = "여운 조각을 가운데 홈에 끌어 놓거나 [마지막 조각을 놓는다]를 누르세요.";
+  const piece = action.firstElementChild;
+  const center = board.querySelector("[data-center]");
+  function place() {
+    if (state.echoPlaced || !piece.isConnected) return;
+    state.echoPlaced = true;
+    save();
+    completed(true);
+    refreshPuzzleHud();
+    playAwardSound("inlay");
+  }
+  piece.onclick = place;
+  piece.draggable = true;
+  piece.ondragstart = event => event.dataTransfer.setData("text/plain", "echo");
+  center.ondragover = event => event.preventDefault();
+  center.ondrop = event => {
+    event.preventDefault();
+    if (event.dataTransfer.getData("text/plain") === "echo") place();
+  };
 }
 
 function refreshPuzzleHud() {

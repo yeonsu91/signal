@@ -116,6 +116,10 @@
 .mentor-action {grid-area:action;justify-self:end;align-self:center;min-height:22px;font:500 clamp(11px,.97cqw,16px) var(--font-ui);color:#f1dbb1}
 .mentor-action button {font-size:inherit;padding:.22em .9em}
 .memory-sheet,.mission.med {isolation:isolate;box-shadow:0 0 0 110vmax #1d192a88,0 12px 32px #271e3138;animation:reveal .32s ease-out}
+.echo-board {display:flex;align-items:center;gap:2%;min-height:0;flex:1}
+.echo-action {width:37%;display:grid}
+.echo-medal {flex:1;min-width:0;display:grid;place-items:center}
+.echo-medal > svg {width:100%;max-height:50vh;height:min(32cqw,50vh)}
 .service-choice {border:0;margin:0;padding:0;display:inline-flex;gap:.35em;align-items:center}
 .service-choice legend {font-size:.8em}
 .service-choice label {position:relative;cursor:pointer}
@@ -181,7 +185,6 @@
 @media (min-width:721px) and (min-height:511px) {
   .mentor-action button {min-height:32px;padding:.28em 1.05em;font-size:clamp(13px,1.07cqw,17px)}
 }
-#rack [data-piece] img {width:2.85em;height:2.65em;object-fit:contain;pointer-events:none}
 #upcoming img.item {width:2.4em;height:2.4em;vertical-align:middle;object-fit:contain}
 .collection .sense {border:0;background:transparent;color:#62545a;width:auto;height:auto;min-width:2.2em;font-size:.92em}
 .collection .sense img {width:2.7em;height:2.7em;object-fit:contain;filter:grayscale(1);opacity:.48}
@@ -303,7 +306,7 @@
 .mentor-action button.illustrated {font-size:clamp(13px,1.06cqw,17px);padding:.55em 1.35em;min-height:2.65em}
 .quest-action {width:7em}
 .quest-action .illustrated {padding:.5em 1em}
-.costumes button,.recipe [data-season],#rack [data-piece] {line-height:1.3;padding:.34em .65em}
+.costumes button,.recipe [data-season] {line-height:1.3;padding:.34em .65em}
 .costumes button,.recipe [data-season] {font-size:clamp(13px,1.02cqw,16px)}
 .flowers button {line-height:1.32;padding:.23em .2em .38em}
 @media (max-width:720px) and (orientation:portrait) {
@@ -330,10 +333,8 @@
 .scroll-display .scroll-roll b {display:block;transform:translateY(-.26em)}
 .sheet.scroll-open > .illustrated {display:flex;width:max-content;max-width:100%;margin:1em 0 0 auto}
 .memory-medal {display:block;overflow:visible;font-family:var(--font-verse)}
-.medal-piece:not(.socket) {cursor:inherit}
-.medrow .socket:is(:hover,:focus-visible) path {stroke-width:1.1}
-.medrow .socket:is(:hover,:focus-visible) .inlay-face {stroke:#ffe3a9;stroke-width:4}
-#rack [data-piece] .memory-medal,.collection .sense .memory-medal {width:2.85em;height:2.65em;pointer-events:none}
+.medal-piece {cursor:inherit}
+.collection .sense .memory-medal {width:2.85em;height:2.65em;pointer-events:none}
 .rail .puzzle-hud,.trial .puzzle-hud {
   display:inline-flex;align-items:center;justify-content:center;gap:.35em;flex:none;
   min-height:40px;padding:2px .95em 2px .22em;color:#fff1d1;border:0;

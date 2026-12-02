@@ -772,8 +772,7 @@ button:hover {
 .apothecary,
 .rhythm,
 .merge,
-.wardrobe,
-.medrow {
+.wardrobe {
   display: flex;
   align-items: center;
   gap: 2%;
@@ -834,8 +833,7 @@ button:hover {
 .rhythm,
 .merge,
 .apothecary,
-.wardrobe,
-.medrow {
+.wardrobe {
   height: 100%;
 }
 .rhythm aside,
@@ -1130,43 +1128,6 @@ button:hover {
   bottom: 0;
   left: 40%;
 }
-.medrow {
-  min-height: 0;
-  flex: 1;
-}
-.medrow #rack {
-  width: 37%;
-  display: grid;
-  gap: 8px;
-}
-.medrow #rack button {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-}
-.medrow #rack i {
-  width: 2.6em;
-  height: 2.2em;
-  background-size: cover;
-}
-.medrow #medal {
-  flex: 1;
-  max-height: 100%;
-  display: grid;
-  place-items: center;
-}
-.medrow #medal > svg {
-  max-width: 100%;
-  height: min(32cqw, 50vh);
-}
-.socket {
-  cursor: pointer;
-}
-.socket:hover path,
-.socket:focus path {
-  stroke: #fff1d5;
-  stroke-width: 4;
-}
 .sheet {
   overflow: auto;
 }
@@ -1242,12 +1203,6 @@ button:hover {
   }
   .wardrobe aside {
     width: 100%;
-  }
-  .medrow #medal > svg {
-    height: auto;
-  }
-  .medrow #rack {
-    width: 35%;
   }
   .tokenboard {
     width: 50%;
@@ -1402,9 +1357,6 @@ button:hover {
 }
 .gardenPanel {
   background-size: 100% 100%;
-}
-.medrow .socket {
-  outline-offset: -3px;
 }
 .end {
   background: radial-gradient(ellipse at 50% 60%, #252334b0, #141622e8);
@@ -1736,3 +1688,86 @@ button:active {
 
 .end .actions button:not(.primary),.cover .actions button:not(.primary){color:#503a46}
 
+
+/* The poem is framed at 3:2 within the original game stage. */
+#stage[data-beat^="05-C-"] #film {object-fit:contain;background:#000}
+#stage[data-beat^="05-C-"] #backdrop {background-size:contain;background-repeat:no-repeat;background-color:#000}
+#stage[data-beat^="05-C-"] #idleDetail {background-size:contain;background-repeat:no-repeat}
+#stage:is([data-beat="05-C-0"],[data-beat="05-C-1"]) .rail {opacity:0;transition:opacity .16s}
+#stage:is([data-beat="05-C-0"],[data-beat="05-C-1"]) .rail:is(:hover,:focus-within) {opacity:1}
+
+/* The painted rails surround the full 3:2 movie aperture. */
+#poemFrame {display:none}
+#stage[data-shot="ciDay"][data-poem-phase]:not([data-poem-phase=""]) {background:#000;container-type:size}
+#stage[data-shot="ciDay"][data-poem-phase]:not([data-poem-phase=""]) #camera {
+  inset:2.3cqh 1.8cqh 1.6cqh;margin:auto;width:min(calc(100cqw - 3.6cqh),144.15cqh);height:auto;aspect-ratio:3/2;transform:none;transition:none
+}
+[data-poem-phase]:not([data-poem-phase=""]) #poemFrame {display:block;position:absolute;inset:0}
+#poemFrame::before {
+  content:"";position:absolute;inset:-2.3cqh -1.8cqh -1.6cqh;
+  border:solid transparent;border-width:2.3cqh 1.8cqh 1.6cqh;
+  border-image:url(art/wardrobe/cabinet.webp) 119 135 260 135 stretch
+}
+.reedBlind,.reedRoll {position:absolute;inset:0 0 auto}
+.reedBlind {
+  height:100%;overflow:hidden;background-color:#a98446;
+  background-image:linear-gradient(90deg,#32221250,transparent 9%,#ffe4a224 33%,transparent 65%,#3b251d45),
+    repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 3px),#563c27 0 calc(12.5% - 2px),#c29d65 0 calc(12.5% - 1px),transparent 0 12.5%),
+    repeating-linear-gradient(0deg,#4a321e 0 1px,#916a37 1px 3px,#d4b575 4px,#b89657 6px,#94703e 8px);
+  background-position:bottom;box-shadow:inset 0 0 2.2cqh #452b2250
+}
+.reedBlind::after {content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(#dbc28d,#836439,#503721)}
+.reedRoll {top:auto;bottom:100%;height:1.25cqh;border-radius:4px;background:linear-gradient(#5a3a23,#d1ae6a 28%,#a27e43 55%,#513722);box-shadow:0 2px 4px #24190688;transition:height .7s ease;transform-origin:top}
+[data-poem-phase="opening"] .reedRoll,[data-poem-phase="playing"] .reedRoll,[data-poem-phase="leaving"] .reedRoll {height:2.15cqh}
+[data-poem-phase="playing"] .reedBlind {height:0}
+#openPoem {
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:clamp(200px,21cqw,325px);padding:1.25em 1em 1.1em;
+  display:grid;justify-items:center;gap:.5em;isolation:isolate;
+  font:600 clamp(15px,1.28cqw,21px)/1.35 var(--font-reading);color:#fff0cd;
+  border:3px ridge #a27848;border-radius:4px;
+  background:linear-gradient(110deg,#321e1ae6,#573525df 44%,#361e19f0),
+    url(art/wardrobe/cabinet.webp) 52% 88% / 238% 1900%;
+  box-shadow:inset 0 0 0 3px #352119,inset 0 0 0 4px #b38c54,0 4px 0 #442817,0 9px 12px #30201570;
+  text-shadow:0 1px 2px #28140d;cursor:pointer
+}
+#openPoem[hidden] {display:none}
+#openPoem::before,#openPoem::after {
+  content:"";position:absolute;top:-1.15em;height:1.65em;width:4px;
+  border-radius:4px;background:repeating-linear-gradient(32deg,#73512d 0 2px,#d3b174 3px 4px);
+  box-shadow:1px 1px 2px #38251c99
+}
+#openPoem::before {left:16%}
+#openPoem::after {right:16%}
+#openPoem strong {font:550 1.86em/1.2 var(--font-title);letter-spacing:.07em}
+#openPoem .poem-invite {display:flex;align-items:center;gap:.55em;color:#f1d6a2;font-size:.86em;letter-spacing:.12em}
+#openPoem i {width:1.3em;height:1.3em;display:grid;place-items:center;border:1px solid #bd9372;border-radius:3px;background:#83493e}
+#openPoem i::after {content:"";margin-left:2px;border-block:.27em solid transparent;border-left:.4em solid #fff1d2}
+#openPoem:hover,#openPoem:focus-visible {filter:brightness(1.16)}
+#openPoem:focus-visible {outline:2px solid #fff0c5;outline-offset:4px}
+#openPoem:active {transform:translate(-50%,calc(-50% + 2px))}
+[data-poem-phase="leaving"] #openPoem,[data-poem-phase="black"] #openPoem {display:none}
+
+#stage[data-wait-for-dusk] {background:#000}
+#stage[data-wait-for-dusk] #camera {opacity:0}
+#camera:has(> #film[data-wait-for-frame]) #backdrop {z-index:1}
+
+#stage.final-chapter {background:#000;container-type:size}
+#stage.final-chapter #camera {transform:none;transition:none;isolation:isolate}
+#stage.final-chapter #backdrop,#stage.final-chapter #idleDetail {background-size:contain;background-repeat:no-repeat;background-color:#000}
+#stage.final-chapter #film {object-fit:contain;background:#000}
+#stage.final-chapter .forward:disabled {opacity:.42;cursor:default}
+#stage.final-chapter[data-shot="endHallHold"] #camera {filter:none}
+#stage.final-chapter .rail:not(:hover):not(:focus-within) {opacity:.35}
+#stage.final-chapter:is([data-shot="endRecall"],[data-shot="endLibrary"],[data-shot="endExam"],[data-shot="endPaper"],[data-shot="endPen"],[data-shot="endHall"]) .rail:not(:hover):not(:focus-within) {opacity:0}
+.final-exam {position:absolute;inset:0;margin:auto;width:min(100cqw,133.3333cqh);height:auto;aspect-ratio:4/3;pointer-events:none;container-type:inline-size}
+.exam-print-window {position:absolute;overflow:hidden;left:30%;top:11%;width:38%;height:76%;color:#332d25}
+.exam-print {position:relative;transition:transform .23s ease-in-out;font:500 clamp(12px,1.45cqw,20px)/1.45 var(--font-reading)}
+.exam-print h2 {text-align:center;font:650 1.45em var(--font-title);border-bottom:1px solid #685a4c;padding-bottom:.5em}
+.exam-print h3,.exam-print h4,.exam-print p,.exam-print ol {margin:.5em 0}
+.exam-print h3 {font-size:1.05em}
+.exam-print p {white-space:pre-line;font-family:var(--font-han);line-height:1.5}
+.exam-print ol {list-style:none;padding:0}
+.exam-print section {padding:.3em 0 2em}
+.exam-print h4,.exam-print li {filter:blur(.35px)}
+.final-exam output {position:absolute;top:52%;right:5%;max-width:45%;padding:.55em .8em;color:#effff8;background:#203b39e6;border-left:2px solid #b3e6d3;text-shadow:0 1px 2px #102b25;font:600 clamp(14px,1.65cqw,23px)/1.45 var(--font-reading)}

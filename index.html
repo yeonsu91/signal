@@ -9,12 +9,14 @@
     <link rel="stylesheet" href="game.css" />
     <link rel="stylesheet" href="interface.css" />
     <link rel="stylesheet" href="trials.css" />
+    <link rel="stylesheet" href="wardrobe.css" />
   </head>
   <body>
     <main id="stage">
       <div id="camera">
         <div id="backdrop"></div>
         <video id="film" muted playsinline hidden></video>
+        <div id="poemFrame" aria-hidden="true"><div class="reedBlind"></div><div class="reedRoll"></div></div>
         <div id="idleDetail" aria-hidden="true" hidden></div>
       </div>
       <canvas id="dissolve" aria-hidden="true" hidden></canvas>
@@ -31,15 +33,29 @@
     <dialog id="overlay"><div id="modal"></div></dialog>
     <script src="story.js"></script>
     <script src="music.js"></script>
-    <script src="rain-chart.js"></script>
+    <script src="you-clouds-rain-chart.js"></script>
     <script src="direction.js"></script>
     <script src="interface.js"></script>
+    <script src="ending.js"></script>
     <script src="engine.js"></script>
     <script src="medal.js"></script>
+    <script src="taste-art.js"></script>
     <script src="missions.js"></script>
+    <script src="wardrobe-data.js"></script>
+    <script src="wardrobe-fit.js"></script>
+    <script src="wardrobe-collection.js"></script>
+    <script src="wardrobe-expanded.js"></script>
+    <script src="wardrobe.js"></script>
     <script src="trials.js"></script>
     <script>
-      cover();
+      if (wardrobePreview || poemPreview) {
+        state = {name:"제자",memory:0,collected:[0,1,2,3],pos:events.findIndex(e=>e.type==="mission" && e.n===4)};
+        if (poemPreview) {
+          state.records = {4:{kind:"wardrobe"}};
+          state.collected.push(4);
+        }
+        render();
+      } else cover();
     </script>
   </body>
 </html>

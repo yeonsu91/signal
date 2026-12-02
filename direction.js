@@ -46,9 +46,11 @@ const shotList = {
   "04-D": [[0, "afterWine"]],
   "05-A": [[0, "swing"]],
   "05-C": [
-    [0, "plumTurn"],
-    [3, "springLaugh"],
-    [6, "springLook"],
+    [0, "ciDay"],
+    [1, "ciReturn"],
+    [2, "ciListen"],
+    [3, "ciReply"],
+    [4, "ciRain"],
   ],
   "09-A": [
     [0, "eaves"],
@@ -60,8 +62,8 @@ const shotList = {
     [0, "porchSeatHold"],
     [5, "porchSmile"],
     [9, "porchRain"],
-    [13, "memoryReel"],
-    [14, "porchRainHold"],
+    [12, "memoryReel"],
+    [13, "porchRainHold"],
   ],
   "09-D": [
     [0, "porchRainHold"],
@@ -100,6 +102,7 @@ const flashbacks = [
   "plumTurn",
 ];
 function actionOf(e) {
+  if (e.shot) return e.shot;
   if (e.type === "end") return "windowDropHold";
   if (e.type === "chapter") return e.bg + "Start";
   if (e.type === "branch") return flashbacks[state.memory];
@@ -117,13 +120,15 @@ function visualPause(e) {
 }
 
 let dissolveVersion = 0;
-function dissolveFromPrevious() {
+function dissolveFromPrevious(nextBg) {
   const canvas = $("#dissolve");
   const version = ++dissolveVersion;
   canvas.getAnimations().forEach((a) => a.cancel());
   canvas.hidden = true;
   if (
     onCover ||
+    nextBg.startsWith("end") ||
+    (nextBg.startsWith("ci") && nextBg !== "ciReturn") ||
     film.hidden ||
     film.readyState < 2 ||
     !film.videoWidth ||
@@ -135,7 +140,8 @@ function dissolveFromPrevious() {
   const camera = $("#camera").getBoundingClientRect();
   canvas.width = Math.min(1440, Math.round(stage.width));
   canvas.height = Math.round((stage.height * canvas.width) / stage.width);
-  const ratio = Math.max(
+  const fit = activeBg.startsWith("ci") || activeBg.startsWith("end") ? Math.min : Math.max;
+  const ratio = fit(
     camera.width / film.videoWidth,
     camera.height / film.videoHeight,
   );
@@ -144,11 +150,14 @@ function dissolveFromPrevious() {
   const scale = canvas.width / stage.width;
   const x = (camera.left - stage.left + (camera.width - width) / 2) * scale;
   const y = (camera.top - stage.top + (camera.height - height) / 2) * scale;
-  canvas.getContext("2d").drawImage(film, x, y, width * scale, height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(film, x, y, width * scale, height * scale);
   canvas.hidden = false;
   canvas
     .animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 350,
+      duration: nextBg === "ciReturn" ? 400 : 350,
       fill: "forwards",
     })
     .finished.then(() => {
@@ -188,7 +197,7 @@ function frameScene(e) {
     x = 44;
     y = 70;
   }
-  if (e.id === "09-C" && e.i >= 9 && e.i <= 12) {
+  if (e.id === "09-C" && e.i >= 9 && e.i <= 11) {
     zoom = e.i < 11 ? 1.12 : 1.52;
     x = 100;
     y = 43;
@@ -214,6 +223,8 @@ const clothRegions = {
   boatPoint: [27, 65],
   scentAccept: [28, 67],
   springLaugh: [39, 58],
+  ciListen: [44, 72],
+  ciReply: [44, 72],
   eaves: [42, 74],
   porchWave: [44, 73],
   porchSeat: [46, 72],

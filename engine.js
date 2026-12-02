@@ -6,7 +6,7 @@ const view = $("#view"),
 const chapters = [
   "꽃이 그대로라고?",
   "비가 그치지 않는 밤",
-  "사라지는 연꽃 향",
+  "향기가 머문 자리",
   "중양절의 한 잔",
   "그네 타다 들켰다!",
 ];
@@ -30,7 +30,7 @@ const events = [];
 const returnQuest = {
   first: 8,
   reaction: 11,
-  objective: "오감의 조각을 모아 귀환의 문을 완성하고 현실로 돌아가세요.",
+  objective: scenes.P02[9][1],
   progress: scenes.P02[10][1],
 };
 function add(type, id, bg, extra = {}) {
@@ -50,9 +50,8 @@ function lines(id, bg, n = -1) {
     let type = "line";
     if (who === "시첩") type = "read";
     if (id === "09-B" && i === 1) type = "memory";
-    if (id === "09-C" && i === 12) type = "layPieces";
-    if (id === "09-C" && i === 14) type = "puzzle";
-    if (who === "연출") type = "visual";
+    if (id === "09-C" && words === "餘韻 — 여운") type = "echoPiece";
+    if (who === "연출") type = id === "05-C" ? "poemFilm" : "visual";
     if ((id === "10-B" && i >= 2) || id === "10-C") bg = "exam";
     add(type, id, bg, { who, words, i, n });
   });
@@ -80,6 +79,15 @@ lines("10-A", "desk");
 lines("10-B", "desk");
 lines("10-C", "desk");
 add("end", "10-C", "exam");
+// Keep the previous offsets solely for restoring saves made before the new ending.
+const endingStart = events.findIndex(e => e.id === "05-C" && e.i === 4);
+const previousEnding = events.splice(endingStart);
+for (const [id, bg, shots] of finalChapters) {
+  shots.forEach(([shot, who, words], i) => {
+    const type = shot === "endHallHold" ? "end" : who ? "line" : "finalFilm";
+    add(type, id, bg, { i, shot, who, words });
+  });
+}
 let resumeFrame = null;
 let state = null,
   cleanup = () => {},
@@ -90,7 +98,10 @@ let state = null,
   timer,
   mediaKey = "",
   renderVersion = 0;
-const saveKey = "poetry-signal-li-v5.1";
+const wardrobePreview = location.hash === "#wardrobe-preview";
+const poemPreview = location.hash === "#ci-preview";
+let testingMission = false;
+const saveKey = wardrobePreview ? "poetry-signal-wardrobe-preview" : "poetry-signal-li-v5.1";
 const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -101,7 +112,38 @@ const esc = (s) =>
   );
 function loadGame() {
   try {
-    let s = JSON.parse(localStorage.getItem(saveKey));
+    const s = JSON.parse(localStorage.getItem(saveKey));
+    if (s && Number.isInteger(s.pos)) {
+      // Original saves included the outer-piece screen at 210. Version 2
+      // also omitted the centre piece, putting its return notice at 211.
+      if (s.eventVersion == null && s.pos > 210) s.pos--;
+      if (s.eventVersion === 2 && (s.pos > 211 || (s.pos === 211 && s.echoPlaced))) s.pos++;
+      if ((s.eventVersion ?? 0) < 4) {
+        const first = events.findIndex(e => e.id === "05-C");
+        const after = endingStart + 1;
+        // The old 05-C had eleven lines, including two reward notices.
+        if (s.pos >= first + 11) s.pos -= first + 11 - after;
+        else if (s.pos >= first) {
+          const offset = s.pos - first;
+          s.pos = offset < 3 ? first : offset < 9 ? first + 2 : after - 1;
+          delete s.media;
+        }
+        s.eventVersion = 4;
+      }
+      if (s.eventVersion < 5 && s.pos >= endingStart) {
+        const former = previousEnding[s.pos - endingStart];
+        if (!former) return null;
+        let offset = 0;
+        if (former.type === "end" || s.ending) offset = events.length - endingStart - 1;
+        else if (former.id === "09-A") offset = former.i < 6 ? 0 : former.i === 6 ? 2 : former.i === 7 ? 3 : former.i === 8 ? 4 : 5;
+        else if (former.id.startsWith("09-")) offset = 8;
+        else if (former.id === "10-A") offset = 12;
+        else if (former.id === "10-B") offset = 14;
+        else if (former.id === "10-C") offset = 17;
+        s.pos = endingStart + offset;
+        delete s.media;
+      }
+    }
     return s &&
       typeof s.name === "string" &&
       s.name.trim() &&
@@ -118,7 +160,7 @@ function loadGame() {
   }
 }
 function save() {
-  if (!state) return;
+  if (!state || testingMission || poemPreview) return;
   if (
     !onCover &&
     activeBg === actionOf(events[state.pos]) &&
@@ -134,7 +176,7 @@ function save() {
     state.media = { key: activeBg, at: 0, ended: true };
   }
   try {
-    localStorage.setItem(saveKey, JSON.stringify(state));
+    localStorage.setItem(saveKey, JSON.stringify({ ...state, eventVersion: 5 }));
   } catch {
     toast("이 브라우저에서 진행을 저장할 수 없어요.");
   }
@@ -172,6 +214,29 @@ function tone(f = 520, len = 0.17, at, vol = 0.06, shape = "sine", end = f) {
 function art(k) {
   return "art/" + k + ".webp";
 }
+function prepareSceneImage(url) {
+  const image = new Image();
+  image.src = url;
+  const scene = { url, image, ready: false, onReady: null };
+  // Falling back to the ordinary loading path keeps a missing image from blocking play.
+  const finish = () => {
+    scene.ready = true;
+    scene.onReady?.();
+    scene.onReady = null;
+  };
+  scene.loaded = image.decode().then(finish, finish);
+  return scene;
+}
+// A final-chapter cut can start on a still pose or on the first frame of a film.
+// Decode the upcoming picture while the current action or dialogue is on screen.
+let upcomingEndingImage = null;
+function prepareEndingImage(event) {
+  if (!event?.shot || event.shot === activeBg) return null;
+  const suffix = films.has(event.shot) ? (stillMode ? "Hold" : "Start") : "";
+  const url = art(event.shot + suffix);
+  if (upcomingEndingImage?.url !== url) upcomingEndingImage = prepareSceneImage(url);
+  return upcomingEndingImage;
+}
 const films = new Set([
   ...[
     "nightSleep",
@@ -200,6 +265,8 @@ const films = new Set([
     "windowLook",
     "windowDrop",
   ],
+  "endListening", "endAnswerListen", "endGreeting", "endTeach", "endClose", "endRecall", "endLibrary", "endExam", "endPaper", "endPen", "endHall",
+  "ciDay", "ciReturn", "ciListen", "ciReply", "ciRain",
   "leafDetail",
   "emptyChair",
   "emptyBoat",
@@ -234,15 +301,65 @@ function weather(type) {
       ).join("")
     : "";
 }
+// The blind, film and exit fade share one lifecycle, including menu skips.
+let poemPhase = "";
+function setPoemPhase(phase) {
+  poemPhase = phase;
+  $("#stage").dataset.poemPhase = phase;
+}
+function leavePoem() {
+  if (poemPhase === "leaving") return;
+  setPoemPhase("leaving");
+  film.pause();
+  const fade = $("#camera").animate([{opacity:1}, {opacity:0}], {
+    duration:400, fill:"forwards"
+  });
+  fade.finished.then(() => {
+    if (poemPhase !== "leaving") return;
+    setPoemPhase("black");
+    if (!overlay.open && !document.hidden) advance();
+  }).catch(() => {});
+}
+function openPoem(button) {
+  if (poemPhase !== "closed") return;
+  button.hidden = true;
+  setPoemPhase("opening");
+  const clock = sound && audioClock();
+  if (clock) {
+    for (let n = 0; n < 9; n++)
+      tone(590 + n * 17, .038, clock.currentTime + .07 + n * .054,
+        .012 * Math.sin(Math.PI * (n + 1) / 10), "triangle", 260);
+  }
+  const blind = $(".reedBlind");
+  const roll = blind.animate([{height:"100%"}, {height:"0%"}], {
+    duration:700, easing:"cubic-bezier(.42,0,.23,1)", fill:"forwards"
+  });
+  roll.finished.then(() => {
+    if (poemPhase !== "opening") return;
+    setPoemPhase("playing");
+    if (stillMode || film.error || film.hidden) leavePoem();
+    else if (!overlay.open && !document.hidden)
+      film.play().catch(err => { if (err.name !== "AbortError" && poemPhase === "playing") leavePoem(); });
+  }).catch(() => {});
+}
 function setScene(bg, play = true) {
   const media = bg + (play && !stillMode ? "" : "-still");
   if (media === mediaKey) return;
-  dissolveFromPrevious();
+  if (bg !== "ciReturn" || !poemPhase) dissolveFromPrevious(bg);
+  if (poemPhase) {
+    for (const el of [$("#camera"), $(".reedBlind")])
+      el.getAnimations().forEach(a => a.cancel());
+  }
+  setPoemPhase(bg === "ciDay" ? "closed" : "");
+  if (bg === "ciDay" && $("#openPoem")) $("#openPoem").hidden = false;
   mediaKey = media;
   activeBg = bg;
   $("#idleDetail").hidden = true;
   $("#stage").classList.remove("doorlight");
   $("#weather").dataset.bg = bg;
+  delete $("#stage").dataset.waitForDusk;
+  delete film.dataset.waitForFrame;
+  film.onloadeddata = null;
   film.onerror = null;
   film.onloadedmetadata = null;
   film.pause();
@@ -256,7 +373,9 @@ function setScene(bg, play = true) {
   const last = art(movie ? bg + "Hold" : bg);
   const backdrop = $("#backdrop");
   backdrop.style.backgroundImage = 'url("' + poster + '")';
-  const place = !onCover && state ? events[state.pos].bg : "";
+  const recollection = bg.startsWith("ci") || bg.startsWith("end");
+  film.muted = !recollection || !sound;
+  const place = !recollection && !onCover && state ? events[state.pos].bg : "";
   weather(
     place === "rain"
       ? "rain"
@@ -271,23 +390,48 @@ function setScene(bg, play = true) {
     if (!stillMode && (restore?.ended || bg.endsWith("Hold"))) holdDetail(bg);
     return;
   }
-  if (restore?.at > 0)
+  if (bg !== "ciDay" && restore?.at > 0)
     film.onloadedmetadata = () => {
       film.currentTime = Math.min(
         restore.at,
         Math.max(0, film.duration - 0.04),
       );
     };
+  // Dusk starts in black. The later cuts start on their decoded poster.
+  // Replace either with moving video only after the browser presents a frame.
+  if (bg === "ciReturn" || bg.startsWith("end")) {
+    if (bg === "ciReturn") $("#stage").dataset.waitForDusk = "";
+    else film.dataset.waitForFrame = "";
+    film.onloadeddata = () => {
+      const revealFrame = () => {
+        if (mediaKey !== media) return;
+        delete $("#stage").dataset.waitForDusk;
+        delete film.dataset.waitForFrame;
+      };
+      if (film.requestVideoFrameCallback) {
+        film.requestVideoFrameCallback(() => {
+          if (mediaKey !== media) return;
+          if (bg === "ciReturn") revealFrame();
+          else film.requestVideoFrameCallback(revealFrame);
+        });
+      }
+      else requestAnimationFrame(() => requestAnimationFrame(revealFrame));
+    };
+  }
   function settle() {
     if (mediaKey !== media) return;
+    delete $("#stage").dataset.waitForDusk;
+    delete film.dataset.waitForFrame;
     backdrop.style.backgroundImage = 'url("' + last + '")';
     film.hidden = true;
+    if (events[state?.pos]?.shot && $("#next")) $("#next").disabled = false;
     finishPending();
   }
   film.onerror = settle;
   film.poster = poster;
   film.src = "art/" + bg + ".mp4";
   film.hidden = false;
+  if (bg === "ciDay") return;
   film.play().catch((error) => {
     if (
       error.name === "AbortError" &&
@@ -299,6 +443,7 @@ function setScene(bg, play = true) {
 }
 film.addEventListener("timeupdate", actionSoundTick);
 film.addEventListener("ended", () => {
+  delete film.dataset.waitForFrame;
   holdDetail(activeBg);
   if (activeBg === "studyC" && !onCover) {
     $("#stage").classList.add("doorlight");
@@ -326,20 +471,22 @@ function modal(html) {
 }
 function closeModal() {
   overlay.close();
+  // Allow a held rhythm note to be picked up on the very next key event.
+  if (!document.hidden) trialPause(false);
 }
 overlay.addEventListener("close", () => {
   trialPause(false);
   if (!onCover && state) soundscape(events[state.pos]);
   if (!state || onCover || document.hidden) return;
-  if (film.hidden || film.ended) finishPending();
-  else film.play().catch(() => {});
+  if (poemPhase === "black" || film.hidden || film.ended) finishPending();
+  else if (!poemPhase || poemPhase === "playing") film.play().catch(() => {});
 });
 document.addEventListener("visibilitychange", () => {
   soundscape(!onCover && state ? events[state.pos] : null);
   if (document.hidden) film.pause();
   else if (!overlay.open && !onCover) {
-    if (film.hidden || film.ended || film.error) finishPending();
-    else film.play().catch(() => {});
+    if (poemPhase === "black" || film.hidden || film.ended || film.error) finishPending();
+    else if (!poemPhase || poemPhase === "playing") film.play().catch(() => {});
   }
 });
 function cover() {
@@ -349,10 +496,12 @@ function cover() {
   onCover = true;
   autoRead = false;
   $("#stage").classList.remove("silentShot");
+  $("#stage").classList.remove("final-chapter");
   delete $("#stage").dataset.beat;
   $("#camera").style.setProperty("--zoom", 1);
   soundscape(null);
   state = null;
+  testingMission = false;
   setScene("lake", false);
   weather("light");
   const saved = loadGame();
@@ -365,6 +514,11 @@ function cover() {
     btn("new", "시작하기", "primary") +
     (saved ? btn("resume", "이어가기") : "") +
     '</div></div><p class="credit">佳悠 · 중국고전시가</p></section>';
+  if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+    $(".cover .title").onclick = (event) => {
+      if (event.shiftKey && crypto.subtle) openTestMenu();
+    };
+  }
   $("#new").onclick = () => {
     audioClock();
     modal(
@@ -397,6 +551,66 @@ function cover() {
       render();
     };
 }
+function openTestMenu() {
+  if (testingMission) {
+    chooseTestMission();
+    return;
+  }
+  modal('<h2>비밀 시첩</h2><form><label for="testPassphrase">암호</label>' +
+    '<input id="testPassphrase" type="text" lang="ko" required autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="actions"><button class="illustrated primary">열기</button>' +
+    btn("cancel", "닫기") + '</div></form>');
+  const input = $("#testPassphrase");
+  input.focus();
+  $("#cancel").onclick = closeModal;
+  let composing = false;
+  input.oncompositionstart = () => { composing = true; };
+  input.oncompositionend = () => {
+    composing = false;
+    checkPhrase(false);
+  };
+  input.oninput = () => {
+    input.setCustomValidity("");
+    if (!composing) checkPhrase(false);
+  };
+  input.form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!composing) checkPhrase(true);
+  };
+  async function checkPhrase(submitted) {
+    const attempt = input.value.trim();
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(attempt.normalize("NFC")));
+    if (composing || !input.isConnected || !overlay.open || input.value.trim() !== attempt) return;
+    const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hex === "ad7694e248991c4f1725282b2bb74318e42d9174d53190bac3affee4bf877c06") {
+      chooseTestMission();
+    } else if (submitted) {
+      input.value = "";
+      input.setCustomValidity("암호를 다시 확인해 주세요.");
+      input.reportValidity();
+    }
+  }
+
+  function chooseTestMission() {
+    modal('<section class="pause-menu"><h2>미니게임 선택</h2><p>테스트 진행은 이 창에서만 유지됩니다.</p><div class="actions">' +
+      poems.map((poem, n) => btn("testMission" + n, poem.sense + " · " + titles[n])).join("") +
+      btn("cancel", "닫기") + "</div></section>");
+    $("#cancel").onclick = closeModal;
+    poems.forEach((_, n) => {
+      $("#testMission" + n).onclick = () => {
+        closeModal();
+        testingMission = true;
+        state = {
+          name: "제자", pos: events.findIndex(event => event.type === "mission" && event.n === n),
+          memory: 0, collected: poems.slice(0, n).map((_, i) => i),
+        };
+        autoRead = false;
+        audioClock();
+        render();
+      };
+    });
+  }
+}
 let pendingPosition = null;
 let autoRead = false;
 let stillMode = false;
@@ -404,16 +618,26 @@ let pausedByStillMode = null;
 let dwellClock = 0;
 function nextPosition() {
   let pos = events[state.pos].nextPos ?? state.pos + 1;
-  // The escape result delivers the first exchange of 05-C on its illustrated card.
-  if (events[state.pos].id === "05-M" && state.records?.[4]) pos += 2;
   const upcoming = events[pos];
   if (upcoming?.who === "시스템" && upcoming.words.includes("조각 획득") &&
       state.records?.[upcoming.n] && state.collected.includes(upcoming.n)) pos++;
   return pos;
 }
 function advance() {
+  const target = nextPosition();
+  const upcoming = events[target];
+  const scene = upcoming?.type === "mission"
+    ? prepareTrialScene(upcoming.n).entrance : prepareEndingImage(upcoming);
+  if (scene && !scene.ready) {
+    const origin = state, position = state.pos;
+    pendingPosition = position;
+    scene.onReady = () => {
+      if (state === origin && state.pos === position) finishPending();
+    };
+    return;
+  }
   pendingPosition = null;
-  state.pos = nextPosition();
+  state.pos = target;
   render();
 }
 function next() {
@@ -421,14 +645,14 @@ function next() {
     return;
   const a = events[state.pos],
     b = events[nextPosition()];
+  if (a.type === "echoPiece" && !state.echoPlaced) return;
   const covered = [
     "teachers",
     "chapter",
     "read",
     "mission",
     "memory",
-    "layPieces",
-    "puzzle",
+    "echoPiece",
   ].includes(b.type);
   if (
     (covered || actionOf(a) !== actionOf(b)) &&
@@ -447,6 +671,10 @@ function next() {
   advance();
 }
 function finishPending() {
+  if (poemPhase && poemPhase !== "black") {
+    if (poemPhase === "playing" && (film.ended || film.error || film.hidden)) leavePoem();
+    return;
+  }
   if (
     pendingPosition !== null &&
     pendingPosition === state?.pos &&
@@ -458,6 +686,7 @@ function finishPending() {
 }
 function setReading(e) {
   clearInterval(dwellClock);
+  if (e.shot) return;
   const pause = visualPause(e);
   if (
     !pause &&
@@ -582,8 +811,8 @@ function journal() {
             '<span class="sense ' +
             (state.collected.includes(i) ? "on" : "") +
             '">' +
-            medalGraphic(state.collected, false, false, -1, i) + p.sense +
-            (state.records?.[i] ? "<small>"+state.records[i].grade+" · "+state.records[i].score+"점</small>" : "") + "</span>",
+            medalGraphic(state.collected, false, -1, i) + p.sense +
+            (state.records?.[i]?.kind === "wardrobe" ? "<small>코디 완성</small>" : state.records?.[i] ? "<small>"+state.records[i].grade+" · "+state.records[i].score+"점</small>" : "") + "</span>",
         )
         .join("") +
       '</div><div class="rows">' +
@@ -633,13 +862,16 @@ function toolsUI() {
           btn("mute", sound ? "소리 끄기" : "소리 켜기") +
           btn("movieMode", stillMode ? "영상으로 보기" : "정지 화면으로 보기") +
           btn("skipAct", "현재 동작 건너뛰기") +
-          btn("home", "저장하고 표지로") +
+          (testingMission ? btn("testMenu", "미니게임 선택") : "") +
+          btn("home", testingMission ? "테스트를 마치고 표지로" : "저장하고 표지로") +
           "</div></section>",
       );
       $("#back").onclick = closeModal;
+      if (testingMission) $("#testMenu").onclick = openTestMenu;
       $("#mute").onclick = () => {
         sound = !sound;
         if (sound) audioClock();
+        if (events[state.pos].id === "05-C" || events[state.pos].shot) film.muted = !sound;
         soundscape(events[state.pos]);
         $("#mute").textContent = sound ? "소리 끄기" : "소리 켜기";
       };
@@ -658,9 +890,16 @@ function toolsUI() {
         }
         stillMode = !stillMode;
         setScene(key);
+        if (["endGreeting", "endTeach", "endClose"].includes(key) && $("#next"))
+          $("#next").disabled = !film.hidden && !film.ended;
         closeModal();
       };
       $("#skipAct").onclick = () => {
+        if (activeBg === "ciDay") {
+          if (poemPhase !== "black") leavePoem();
+          closeModal();
+          return;
+        }
         if (!film.hidden && Number.isFinite(film.duration))
           film.currentTime = Math.max(0, film.duration - 0.045);
         closeModal();
@@ -705,7 +944,9 @@ function phone(e) {
 function render() {
   stop();
   const e = events[state.pos];
+  prepareTrialScene(e.n);
   setScene(actionOf(e));
+  prepareEndingImage(events[nextPosition()]);
   onCover = false;
   if (
     e.who === "시스템" &&
@@ -729,7 +970,26 @@ function render() {
     "silentShot",
     e.type === "visual" && e.words !== "필기",
   );
+  stage.classList.toggle("final-chapter", !!e.shot);
   setReading(e);
+  if (e.type === "finalFilm") {
+    if (["endExam", "endPaper", "endPen"].includes(e.shot)) cleanup = buildFinalExam(c, e.shot);
+    pendingPosition = state.pos;
+    if (film.hidden || film.ended) queueMicrotask(finishPending);
+    return;
+  }
+  if (e.type === "poemFilm") {
+    pendingPosition = state.pos;
+    if (activeBg === "ciDay") {
+      c.innerHTML = '<button type="button" id="openPoem"><strong>〈점강순〉</strong> <span class="poem-invite"><i aria-hidden="true"></i>들여다보기</span></button>';
+      const button = $("#openPoem");
+      button.hidden = poemPhase !== "closed";
+      button.onclick = () => openPoem(button);
+      if (!button.hidden) button.focus({preventScroll:true});
+    }
+    if (film.hidden || film.ended) queueMicrotask(finishPending);
+    return;
+  }
   if (e.type === "returnQuest") return;
   if (e.type === "teachers") {
     teacherScene(c);
@@ -739,8 +999,8 @@ function render() {
     missionScene(c, e.n);
     return;
   }
-  if (e.type === "puzzle" || e.type === "layPieces") {
-    medallion(c, e.type === "layPieces");
+  if (e.type === "echoPiece") {
+    showEchoPiece(c);
     return;
   }
   if (e.type === "chapter") {
@@ -835,14 +1095,27 @@ function render() {
   }
   const b = $("#next");
   if (b) {
+    if (e.shot === "endClose") b.textContent = "눈을 감는다";
+    if (["endClose", "endGreeting", "endTeach"].includes(e.shot) && !film.hidden && !film.ended) {
+      b.disabled = true;
+      const enable = () => { b.disabled = false; };
+      film.addEventListener("ended", enable);
+      film.addEventListener("error", enable);
+      cleanup = () => {
+        film.removeEventListener("ended", enable);
+        film.removeEventListener("error", enable);
+      };
+    }
     b.setAttribute(
       "aria-label",
       b.textContent,
     );
-    b.onclick = next;
+    b.onclick = event => { if (!e.shot || event.detail < 2) next(); };
   }
 }
 function teacherScene(c) {
+  const studyPoster = () => art("study" + (stillMode ? "Hold" : "Start"));
+  let study = prepareSceneImage(studyPoster());
   c.innerHTML =
     '<section class="mentor-gallery"><h2>오늘은 누구의 제자가 될까?</h2>' +
     '<div class="mentor-lineup" role="group" aria-label="다섯 스승">' +
@@ -874,9 +1147,15 @@ function teacherScene(c) {
     if (i === 4) action.innerHTML = btn("enrol", "이청조의 제자 되기", "primary");
     else action.textContent = "이번에 입문할 수 있는 스승은 이청조입니다.";
     if ($("#enrol"))
-      $("#enrol").onclick = () => {
+      $("#enrol").onclick = async () => {
         const version = renderVersion;
         $("#enrol").disabled = true;
+        if (study.url !== studyPoster()) study = prepareSceneImage(studyPoster());
+        await study.loaded;
+        if (version !== renderVersion || onCover || overlay.open) {
+          if (version === renderVersion && $("#enrol")) $("#enrol").disabled = false;
+          return;
+        }
         c.classList.add("openingBook");
         tone(440, 0.25);
         let id = setTimeout(
@@ -885,6 +1164,7 @@ function teacherScene(c) {
             if (version === renderVersion && !onCover) {
               state.collected = [];
               state.ending = false;
+              delete state.lastReturnNotice;
               next();
             }
           },

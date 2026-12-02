@@ -2,9 +2,9 @@
 const titles = [
   "비 갠 마당의 비밀",
   "오동잎 빗방울",
-  "사라지는 연꽃 향",
+  "향기가 머문 자리",
   "중양절의 한 잔",
-  "그네 타다 들켰다!",
+  "봄날의 옷장",
 ];
 const flowers = [
   "해당화",
@@ -28,39 +28,34 @@ function say(s) {
 }
 function differences(w) {
   const spots = [
-      [30, 26, "붉은 꽃의 수"],
-      [69, 16, "무성해진 잎"],
-      [35, 85, "떨어진 꽃잎"],
-      [50, 40, "빗물을 머금은 꽃"],
-      [82, 28, "바람에 처진 가지"],
+      [30, 26, "붉은 꽃의 수", "굵은 가지에 모여 핀 꽃송이들을 두 그림에서 하나씩 짚어 보렴."],
+      [69, 16, "무성해진 잎", "하늘을 배경으로 난 잎들을 보렴. 잎 사이로 보이는 하늘도 함께 보면 좋겠구나."],
+      [35, 85, "떨어진 꽃잎", "이번엔 돌길 옆 흙바닥을 보렴. 두 마당에 무엇이 놓여 있는지 살펴보겠니?"],
+      [50, 40, "빗물을 머금은 꽃", "활짝 핀 꽃 한 송이를 골라 보렴. 두 그림에서 그 꽃의 꽃잎을 찬찬히 들여다보겠니?"],
+      [82, 28, "바람에 처진 가지", "가는 가지 하나를 눈으로 끝까지 따라가 보렴. 다른 그림에서도 같은 쪽으로 뻗어 있니?"],
     ],
     found = new Set();
-  function feedback(kind, text, icon, label) {
-    const status = $("#status");
-    status.dataset.feedback = kind;
-    status.innerHTML =
-      icon +
-      "<div><small>" +
-      label +
-      "</small><strong>" +
-      esc(text) +
-      "</strong></div><b>" +
-      found.size +
-      " / 5</b>";
-  }
-  function mentor(text) {
-    feedback(
-      "mentor",
-      text,
-      '<img src="art/ui/li-dialogue.png" alt="">',
-      "이청조",
-    );
+  const comparison = [
+    ["붉은 꽃이 많던 자리", "꽃이 줄어든 자리"],
+    ["잎이 성기던 자리", "잎이 무성해진 자리"],
+    ["꽃잎이 없던 땅", "꽃잎이 내려앉은 땅"],
+    ["마른 꽃잎", "빗물이 맺힌 꽃잎"],
+    ["위로 뻗은 가지", "바람에 처진 가지"],
+  ];
+  const status = $("#status");
+  function mentor(text, line = status) {
+    line.dataset.feedback = "mentor";
+    const words = line === status ? esc(text) : text.split(/(?<=[.?!]) +/)
+      .map(sentence => "<span>" + esc(sentence) + "</span>").join(" ");
+    line.innerHTML = '<img src="art/ui/li-dialogue.png" alt=""><div><small>이청조</small><strong>' +
+      words + "</strong></div>" +
+      (line === status ? "<b>" + found.size + " / 5</b>" : "");
   }
   let previousFind = -10000;
   w.innerHTML =
-    '<p class="gardenTools">' +
-    btn("hint", "힌트") +
-    '</p><div class="compare">' +
+    '<div class="gardenTools"><div class="gardenHint status" role="status" aria-live="polite" aria-atomic="true"></div>' +
+    btn("hint", "힌트 보기") +
+    '</div><div class="compare">' +
     [0, 1]
       .map(
         (side) =>
@@ -89,10 +84,17 @@ function differences(w) {
       )
       .join("") +
     "</div>";
+  const hintButton = w.querySelector("#hint");
+  const hintLine = w.querySelector(".gardenHint");
+  let hintTarget = -1;
+  let hintRing;
   w.querySelectorAll(".gardenPanel").forEach((p, i) => paintGarden(p.querySelector(".gardenScene"), i));
   w.querySelectorAll(".gardenPanel").forEach(
     (p) =>
       (p.onclick = (e) => {
+        if (trial?.phase !== "play" || trial.paused || overlay.open) return;
+        const foundAt = trialTime();
+        if (trial.limit && foundAt >= trial.limit) return;
         let b = e.target.closest(".spot");
         if (!b) {
           const ripple = document.createElement("i"),
@@ -108,15 +110,41 @@ function differences(w) {
         let i = +b.dataset.i;
         if (found.has(i)) return;
         found.add(i);
+        if (i === hintTarget) {
+          hintRing?.cancel();
+          hintTarget = -1;
+          hintButton.textContent = "힌트 보기";
+          hintLine.replaceChildren();
+          delete hintLine.dataset.feedback;
+        }
         w.querySelectorAll('[data-i="' + i + '"]').forEach((z) =>
           z.classList.add("found"),
         );
         tone(500 + found.size * 75);
-        const now = trialTime() * 1000;
+        const now = foundAt * 1000;
         const motif = ["spring", "paulownia", "plum", "drop", "wind"][i];
-        $("#status").replaceChildren();
-        delete $("#status").dataset.feedback;
+        status.replaceChildren();
+        delete status.dataset.feedback;
         w.querySelector(".discoveryPopup")?.remove();
+        if (found.size === spots.length) {
+          w.querySelectorAll('.spot[data-i="' + i + '"]').forEach((spot, side) => {
+            spot.classList.add("last-find");
+            const panel = spot.closest(".gardenPanel");
+            panel.scrollLeft = panel.scrollTop = 0;
+            const heading = panel.previousElementSibling;
+            const detail = document.createElement("small");
+            detail.textContent = comparison[i][side];
+            heading.append(detail);
+          });
+          const verse = document.createElement("div");
+          verse.className = "gardenVerse";
+          verse.setAttribute("role", "status");
+          verse.innerHTML = "<b>5/5 발견 성공!</b><span lang='zh-Hant'>" +
+            poems[0].zh.split("\n").at(-1) + "</span><span>" + poems[0].ko.split("\n").at(-1) + "</span>";
+          w.append(verse);
+          win("5 / 5 · 푸른 잎은 살지고 붉은 꽃은 야위었으리.", { completedAt: foundAt });
+          return;
+        }
         const popup=document.createElement("div");
         popup.className="discoveryPopup";
         popup.setAttribute("role","status");
@@ -130,15 +158,20 @@ function differences(w) {
         b.append(spark);
         spark.onanimationend = () => spark.remove();
         previousFind = now;
-        if (found.size === 5)
-          win("5 / 5 · 푸른 잎은 살지고 붉은 꽃은 야위었으리.");
       }),
   );
-  $("#hint").onclick = () => {
-    let i = spots.findIndex((_, j) => !found.has(j));
-    if (i < 0) return;
-    mentor(["붉은 꽃이 몇 송이 남았는지 세어 봐.", "잎이 얼마나 무성해졌는지 봐.", "바닥에 떨어진 꽃잎도 살펴봐.", "꽃잎에 빗물이 맺혀 있지?", "바람이 지나간 가지 끝을 봐."][i]);
-    w.querySelector('[data-i="' + i + '"]').animate(
+  hintButton.onclick = () => {
+    if (trial?.phase !== "play" || trial.paused || overlay.open ||
+        (trial.limit && trialTime() >= trial.limit)) return;
+    if (hintTarget < 0) {
+      hintTarget = spots.findIndex((_, j) => !found.has(j));
+      if (hintTarget < 0) return;
+      mentor(spots[hintTarget][3], hintLine);
+      hintButton.textContent = "추가 힌트 보기";
+      return;
+    }
+    hintRing?.cancel();
+    hintRing = w.querySelector('[data-i="' + hintTarget + '"]').animate(
       [{ outline: "3px solid #e8b64d" }, { outline: "3px solid transparent" }],
       { duration: 1400, iterations: 2 },
     );
@@ -159,87 +192,141 @@ function obstacleKey() {
     )
     .join("");
 }
-const rainSong = new Audio("music/rain-dance.m4a");
+const rainSong = new Audio("music/you-clouds-rain.wav");
 rainSong.preload = "none";
+const rainPlaySeconds = 50.4;
+const rainCountBeat = 60 / 79;
+const rainClearPercent = 50;
+const rainHitWindow = 0.30;
+const rainPerfectWindow = 0.14;
+const rainTrapWindow = 0.19;
+const rainReleaseWindow = 0.20;
+const rainVolume = 0.74;
+const rainLessons = [
+  {
+    name: "한 방울",
+    hint: "방울이 금색 선에 닿으면 D를 한 번 누르세요.",
+    notes: [[0, 0, ""]],
+  },
+  {
+    name: "긴 방울",
+    hint: "방울이 선에 닿으면 F를 누르고, 꼬리가 선에 닿을 때 떼세요.",
+    notes: [[1, 0.94, ""]],
+  },
+  {
+    name: "두 방울",
+    hint: "두 방울이 선에 닿으면 D와 J를 동시에 누르세요.",
+    notes: [
+      [0, 0, ""],
+      [2, 0, ""],
+    ],
+  },
+  {
+    name: "흘려보내기",
+    hint: "오동잎이 지나갈 때까지 K를 누르지 마세요.",
+    notes: [[3, 0, "leaf"]],
+  },
+];
 function rhythm(w) {
   const keys = ["d", "f", "j", "k"],
-    pressed = new Set(),
-    trialRun = trial;
-  let frame = 0,
+    codes = ["KeyD", "KeyF", "KeyJ", "KeyK"];
+  const run = trial,
+    practice = run.practice,
+    heldInputs = keys.map(() => new Set());
+  const judgments = { PERFECT: 0, GOOD: 0, MISS: 0 };
+  let notes = [],
+    frame = 0,
     running = false,
-    notes = [],
-    score = 0,
+    awaitingTap = false;
+  let playAttempt = 0;
+  let score = 0,
     combo = 0,
     best = 0,
     trapHits = 0,
-    duration = 55;
-  let awaitingTap = false,
     streak = 0;
-  const judgments = { PERFECT: 0, GOOD: 0, MISS: 0 };
+  let lesson = 0,
+    nextLessonAt = null,
+    repeatLesson = false;
   w.innerHTML =
     '<div class="rhythm"><div class="lanes">' +
     keys
       .map(
-        (k, i) =>
+        (key, i) =>
           '<div class="lane" data-l="' +
           i +
-          '"><div class="line"></div><button type="button" aria-label="' +
-          k.toUpperCase() +
+          '"><div class="line"></div>' +
+          '<button type="button" aria-label="' +
+          key.toUpperCase() +
           ' 레인">' +
           iconImage(["drop", "paulownia", "wind", "goose"][i]) +
-          k.toUpperCase() +
+          key.toUpperCase() +
           "</button></div>",
       )
       .join("") +
-    '</div><aside><p class="song-title">처마 끝의 박자</p><p id="result" role="status">D · F · J · K</p>' +
-    '<progress id="prog" aria-label="악곡 진행" max="55" value="0"></progress><div>' +
+    '</div><aside><div class="song-info"><p class="song-title">비도 오고 그래서</p>' +
+    '<p id="lessonHint"></p></div><div class="song-feedback"><p id="result" role="status">D · F · J · K</p>' +
+    '<progress id="prog" aria-label="악곡 진행" max="' + rainPlaySeconds + '" value="0"></progress></div>' +
+    "<div>" +
     btn("play", "연주 시작", "primary") +
     "</div></aside></div>";
   const lanes = [...w.querySelectorAll(".lane")],
-    play = w.querySelector("#play"),
-    result = w.querySelector("#result"),
-    prog = w.querySelector("#prog");
-  // Unlock the actual media element on the confirmation gesture, before the visual countdown.
-  const prime = () => {
-    rainSong.muted = true;
-    rainSong
-      .play()
-      .then(() => {
-        if (!running) {
-          rainSong.pause();
-          rainSong.currentTime = 0;
-        }
-      })
-      .catch(() => {});
-  };
-  trialRun.primeMusic = prime;
-  function resume() {
-    rainSong.muted = !sound;
-    rainSong.volume = 0.74;
-    awaitingTap = false;
-    play.hidden = true;
-    rainSong.play().catch((err) => {
-      if (
-        !running ||
-        trial !== trialRun ||
-        trialRun.paused ||
-        err.name === "AbortError"
-      )
-        return;
-      awaitingTap = true;
-      play.hidden = false;
-      play.textContent = "연주 재개";
-      result.textContent = "준비되면 눌러 곡을 시작하세요.";
-    });
+    play = $("#play"),
+    result = $("#result"),
+    prog = $("#prog");
+  play.hidden = true;
+  if (!practice) rainSong.preload = "auto";
+  function now() {
+    return practice ? trialTime() : rainSong.currentTime;
+  }
+  function note(t, l, len, trap) {
+    const el = document.createElement("i");
+    el.hidden = true;
+    el.className = "drop" + (trap ? " obstacle " + trap + "-trap" : len ? " long-rain" : "");
+    lanes[l].append(el);
+    return { t, l, len, trap, el, done: false, held: false };
+  }
+  function prepareLesson() {
+    const step = rainLessons[lesson];
+    for (const n of notes) n.el.remove();
+    const lessonAt = now();
+    nextLessonAt = null;
+    repeatLesson = false;
+    notes = step.notes.map(([l, len, trap]) => note(lessonAt + 1.85, l, len, trap));
+    w.querySelector(".rhythm").dataset.lesson = String(lesson + 1);
+    w.querySelector(".song-title").textContent = lesson + 1 + "/4　" + step.name;
+    $("#lessonHint").textContent = step.hint;
+    result.textContent = "준비";
+    lanes.forEach((el, l) =>
+      el.classList.toggle(
+        "lesson-lane",
+        step.notes.some((n) => n[0] === l),
+      ),
+    );
+    prog.value = lesson;
+  }
+  function finishLesson(passed) {
+    if (nextLessonAt !== null) return;
+    repeatLesson = !passed;
+    result.textContent = passed ? "성공" : "한 번 더";
+    nextLessonAt = now() + (passed ? 0.85 : 1.05);
+    if (passed) prog.value = lesson + 1;
   }
   function report(label) {
     result.textContent = label + " · " + combo + " 콤보 · " + score + "점";
   }
+  function ripple(l) {
+    const wave = document.createElement("i");
+    wave.className = "hit-ripple";
+    lanes[l].append(wave);
+    wave.onanimationend = () => wave.remove();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      setTimeout(() => wave.remove(), 150);
+  }
   function mark(n, quality) {
     if (n.done) return;
     n.done = true;
-    judgments[quality]++;
     n.el.remove();
+    judgments[quality]++;
     if (quality === "MISS") {
       combo = 0;
       streak++;
@@ -248,39 +335,50 @@ function rhythm(w) {
       combo++;
       best = Math.max(best, combo);
       score += quality === "PERFECT" ? 100 : 70;
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        lanes[n.l]
-          .querySelector(".line")
-          .animate(
-            [
-              { boxShadow: "0 0 14px 4px #ffeab9" },
-              { boxShadow: "0 0 0 0 transparent" },
-            ],
-            240,
-          );
+      ripple(n.l);
     }
     report(quality);
-    if (streak === 3) say("이청조 │ 괜찮아. 다음 방울이 있잖아.");
-    if (quality !== "MISS" && combo === 1) say("");
+    if (practice) {
+      if (quality === "MISS") finishLesson(false);
+      else if (notes.every((n) => n.done)) finishLesson(true);
+    } else {
+      if (streak === 3) say("이청조 │ 괜찮아. 다음 방울이 있잖아.");
+      if (combo === 1) say("");
+    }
   }
-  function down(l) {
+  function down(l, source) {
     if (
       !running ||
-      trialRun.paused ||
+      run.paused ||
       overlay.open ||
       document.hidden ||
       awaitingTap ||
-      pressed.has(l)
+      nextLessonAt !== null ||
+      (!practice && (rainSong.paused || rainSong.seeking ||
+        rainSong.readyState < HTMLMediaElement.HAVE_FUTURE_DATA))
     )
       return;
-    pressed.add(l);
+    const inputs = heldInputs[l];
+    const alreadyPressed = inputs.size > 0;
+    inputs.add(source);
+    if (alreadyPressed) return;
     lanes[l].classList.add("lit");
-    const time = rainSong.currentTime;
-    const n = notes
-      .filter(
-        (n) => n.l === l && !n.done && !n.held && Math.abs(n.t - time) <= 0.19,
-      )
-      .sort((a, b) => Math.abs(a.t - time) - Math.abs(b.t - time))[0];
+    const t = now();
+    const suspended = notes.find((n) => n.l === l && n.suspended && !n.done);
+    if (suspended && t <= suspended.resumeBy) {
+      suspended.suspended = false;
+      suspended.held = true;
+      return;
+    }
+    let n;
+    let distance = Infinity;
+    for (const candidate of notes) {
+      if (candidate.l !== l || candidate.done || candidate.held || candidate.suspended) continue;
+      const offset = Math.abs(candidate.t - t);
+      if (offset > (candidate.trap ? rainTrapWindow : rainHitWindow) || offset >= distance) continue;
+      n = candidate;
+      distance = offset;
+    }
     if (!n) return;
     if (n.trap) {
       n.done = true;
@@ -288,109 +386,153 @@ function rhythm(w) {
       combo = 0;
       trapHits++;
       score = Math.max(0, score - 50);
-      tone(165, 0.1, undefined, 0.024, "triangle", 118);
+      tone(165, 0.08, undefined, 0.008, "sine", 138);
       report(obstacleNames[n.trap] + " · 콤보 종료");
+      if (practice) finishLesson(false);
       return;
     }
-    n.quality = Math.abs(n.t - time) <= 0.1 ? "PERFECT" : "GOOD";
-    tone(
-      [660, 740, 880, 990][l],
-      0.074,
-      undefined,
-      0.018,
-      "sine",
-      [530, 590, 695, 780][l],
-    );
-    if (n.len) n.held = true;
-    else mark(n, n.quality);
+    n.quality = distance <= rainPerfectWindow ? "PERFECT" : "GOOD";
+    tone([660, 740, 880, 990][l], 0.065, undefined, 0.009, "sine", [530, 590, 695, 780][l]);
+    if (n.len) {
+      n.held = true;
+      n.el.classList.add("held");
+    } else if (practice && lesson === 2) {
+      n.pairedAt = t;
+      n.el.classList.add("held");
+      if (notes.every((other) => heldInputs[other.l].size && Math.abs(other.pairedAt - t) <= 0.22))
+        notes.forEach((other) => mark(other, other.quality));
+    } else mark(n, n.quality);
   }
-  function up(l) {
-    pressed.delete(l);
+  function up(l, source, canceled = false) {
+    const inputs = heldInputs[l];
+    if (!inputs.delete(source) || inputs.size) return;
     lanes[l].classList.remove("lit");
-    if (!running || trialRun.paused || overlay.open) return;
-    const n = notes.find((n) => n.l === l && n.held && !n.done);
-    if (n)
-      mark(n, rainSong.currentTime >= n.t + n.len - 0.12 ? n.quality : "MISS");
+    if (!running || run.paused || overlay.open) return;
+    const n = notes.find((n) => n.l === l && !n.done && (n.held || n.pairedAt !== undefined));
+    if (n?.held) mark(n, !canceled && now() >= n.t + n.len - rainReleaseWindow ? n.quality : "MISS");
+    if (n) delete n.pairedAt;
   }
-  function laneOf(ev) {
-    const l = ["KeyD", "KeyF", "KeyJ", "KeyK"].indexOf(ev.code);
-    return l >= 0 ? l : keys.indexOf(ev.key.toLowerCase());
+  function laneOf(e) {
+    const id = codes.indexOf(e.code);
+    return id >= 0 ? id : keys.indexOf(e.key.toLowerCase());
   }
-  const kd = (e) => {
+  function keydown(e) {
     const l = laneOf(e);
-    if (
-      l < 0 ||
-      e.repeat ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.altKey ||
-      !running ||
-      overlay.open
-    )
-      return;
+    if (l < 0 || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !running || overlay.open) return;
     e.preventDefault();
-    down(l);
-  };
-  const ku = (e) => {
+    down(l, "keyboard");
+  }
+  function keyup(e) {
     const l = laneOf(e);
-    if (l >= 0) up(l);
-  };
-  lanes.forEach((el, l) => {
-    const b = el.querySelector("button");
-    b.onpointerdown = (e) => {
-      b.setPointerCapture(e.pointerId);
-      down(l);
+    if (l >= 0) up(l, "keyboard");
+  }
+  for (const [l, el] of lanes.entries()) {
+    const button = el.querySelector("button");
+    button.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      button.setPointerCapture(e.pointerId);
+      down(l, e.pointerId);
     };
-    b.onpointerup = b.onpointercancel = () => up(l);
-  });
-  window.addEventListener("keydown", kd);
-  window.addEventListener("keyup", ku);
+    button.onpointerup = (e) => up(l, e.pointerId);
+    button.onpointercancel = button.onlostpointercapture = (e) => up(l, e.pointerId, true);
+  }
+  window.addEventListener("keydown", keydown);
+  window.addEventListener("keyup", keyup);
+  function resume() {
+    if (practice || run.paused || document.hidden) return;
+    const attempt = ++playAttempt;
+    rainSong.muted = !sound;
+    rainSong.volume = rainVolume;
+    awaitingTap = false;
+    play.hidden = true;
+    rainSong.play().catch((err) => {
+      if (!running || trial !== run || attempt !== playAttempt || err.name === "AbortError") return;
+      awaitingTap = true;
+      play.hidden = false;
+      play.textContent = "연주 재개";
+      result.textContent = "준비되면 눌러 곡을 시작하세요.";
+    });
+  }
+  function primeMusic() {
+    const attempt = ++playAttempt;
+    if (rainSong.error) rainSong.load();
+    rainSong.muted = true;
+    rainSong.currentTime = 0;
+    rainSong.play().then(() => {
+      if (trial !== run || attempt !== playAttempt || running) return;
+      rainSong.pause();
+      rainSong.currentTime = 0;
+    }).catch(() => {});
+  }
+  if (!practice) run.primeMusic = primeMusic;
   function startSong() {
+    if (run.phase !== "play") return;
     if (running) {
       resume();
       return;
     }
-    duration = trialRun.practice ? 10 : 55;
-    notes = rainChart
-      .filter(([t]) => t < duration - 0.35)
-      .map(([t, l, len, trap]) => {
-        const el = document.createElement("i");
-        el.hidden = true;
-        el.className =
-          "drop" +
-          (trap ? " obstacle " + trap + "-trap" : len ? " long-rain" : "");
-        lanes[l].append(el);
-        return { t, l, len, trap, el, done: false, held: false };
-      });
-    const dial = $("#trialClock");
-    dial.hidden = false;
-    dial.className = "songClock";
-    dial.innerHTML = "<span>악곡 진행</span><strong>0%</strong>";
-    prog.max = duration;
-    rainSong.currentTime = 0;
     running = true;
-    resume();
+    const dial = $("#trialClock");
+    dial.className = "songClock";
+    dial.hidden = false;
+    dial.innerHTML = practice
+      ? "<span>첫 악구</span><strong>1/4</strong>"
+      : "<span>악곡 진행</span><strong>0%</strong>";
+    prog.max = practice ? rainLessons.length : rainPlaySeconds;
+    prog.value = 0;
+    if (practice) prepareLesson();
+    else {
+      notes = rainChart.map(([t, l, len, trap]) => note(t, l, len, trap));
+      rainSong.pause();
+      rainSong.currentTime = 0;
+      report("준비");
+      resume();
+    }
     say("");
     loop();
   }
   function loop() {
-    if (!running) return;
-    if (!trialRun.paused && !document.hidden && !awaitingTap) {
-      const t = rainSong.currentTime;
-      const percent = Math.min(100, Math.floor((t * 100) / duration));
-      prog.value = t;
-      $("#trialClock").style.setProperty("--progress", percent + "%");
-      $("#trialClock strong").textContent = percent + "%";
+    if (!running || trial !== run) return;
+    if (!practice && !run.paused && (rainSong.error || (rainSong.ended && now() < rainPlaySeconds - 0.02))) {
+      running = false;
+      failTrial("연주를 이어갈 수 없어요", "음원을 다시 불러오려면 다시 도전하기를 누르세요.");
+      return;
+    }
+    if (!run.paused && !document.hidden && !awaitingTap) {
+      const t = now();
+      if (practice && nextLessonAt !== null && t >= nextLessonAt) {
+        if (!repeatLesson) lesson++;
+        if (lesson === rainLessons.length) {
+          running = false;
+          win("첫 악구 연습 완료", {
+            score,
+            detail: "한 방울, 긴 방울, 두 방울과 오동잎까지 네 가지 연습을 마쳤어요.",
+          });
+          return;
+        }
+        prepareLesson();
+      }
+      const percent = practice ? 25 * prog.value : Math.min(100, Math.floor((t * 100) / rainPlaySeconds));
+      if (!practice) prog.value = t;
+      const dial = $("#trialClock");
+      dial.style.setProperty("--progress", percent + "%");
+      dial.querySelector("strong").textContent = practice ? lesson + 1 + "/4" : percent + "%";
       for (const n of notes) {
-        if (n.done || t < n.t - 1.68) continue;
+        if (n.done || t < n.t - 1.68 || (practice && nextLessonAt !== null)) continue;
+        if (n.suspended) {
+          if (t > n.resumeBy) mark(n, "MISS");
+          continue;
+        }
         if (n.held && t >= n.t + n.len - 0.04) {
           mark(n, n.quality);
           continue;
         }
-        if (!n.held && t > n.t + 0.21) {
+        if (!n.held && t > n.t + (n.trap ? rainTrapWindow : rainHitWindow)) {
           if (n.trap) {
-            n.done = true;
+            if (practice && heldInputs[n.l].size) finishLesson(false);
+            else if (practice) finishLesson(true);
             n.el.remove();
+            n.done = true;
           } else mark(n, "MISS");
           continue;
         }
@@ -398,18 +540,20 @@ function rhythm(w) {
         n.el.style.bottom = 16 + Math.max(n.held ? 0 : -1, n.t - t) * 49 + "%";
         if (n.len)
           n.el.style.height =
-            Math.max(0.12, n.held ? n.t + n.len - t : n.len) * 49 + "%";
+            "calc(var(--drop-height) + " +
+            Math.max(0, (n.held ? n.t + n.len - t : n.len) * 49) +
+            "%)";
       }
-      if (t >= duration - 0.025 || rainSong.ended) {
+      if (!practice && (t >= rainPlaySeconds || rainSong.ended)) {
         running = false;
         rainSong.pause();
         const total = notes.filter((n) => !n.trap).length;
-        const pct = Math.round(
-          (judgments.PERFECT * 100 + judgments.GOOD * 70) / total,
-        );
+        const weightedHits = judgments.PERFECT * 100 + judgments.GOOD * 70;
+        const pct = weightedHits / total;
+        const displayedPct = Math.floor((weightedHits * 100) / total) / 100;
         const detail =
           "정확도 " +
-          pct +
+          displayedPct +
           "% · 최대 " +
           best +
           " 콤보 · PERFECT " +
@@ -421,30 +565,48 @@ function rhythm(w) {
           " · 함정 " +
           trapHits +
           "회";
-        if (pct >= 60) win("연주 완료", { score, accuracy: pct, detail });
-        else
-          failTrial("다시 한 악절", detail + " · " + score + "점 (통과 60%)");
+        if (weightedHits >= rainClearPercent * total)
+          win("연주 완료", { score, accuracy: pct, detail });
+        else failTrial("다시 한 악절", detail + " · " + score + "점 (통과 " + rainClearPercent + "%)");
         return;
       }
     }
     frame = requestAnimationFrame(loop);
   }
-  trialRun.onPause = (paused) => {
+  run.onPause = (paused) => {
+    if (paused && !practice) {
+      playAttempt++;
+      rainSong.pause();
+    }
     if (!running) return;
     if (paused) {
-      rainSong.pause();
-      pressed.clear();
+      heldInputs.forEach((inputs) => inputs.clear());
       lanes.forEach((l) => l.classList.remove("lit"));
-    } else if (!document.hidden) resume();
+      for (const n of notes) {
+        if (n.held && !n.done) {
+          n.held = false;
+          n.suspended = true;
+        }
+        delete n.pairedAt;
+      }
+    } else if (!document.hidden) {
+      for (const n of notes)
+        if (n.suspended && !n.done) {
+          n.resumeBy = now() + rainHitWindow;
+          result.textContent = "긴 방울 키를 다시 눌러 이어가세요.";
+        }
+      resume();
+    }
   };
   play.onclick = startSong;
   cleanup = () => {
     running = false;
+    playAttempt++;
     cancelAnimationFrame(frame);
-    rainSong.pause();
-    trialRun.onPause = trialRun.primeMusic = null;
-    window.removeEventListener("keydown", kd);
-    window.removeEventListener("keyup", ku);
+    if (!practice) rainSong.pause();
+    run.onPause = run.primeMusic = null;
+    window.removeEventListener("keydown", keydown);
+    window.removeEventListener("keyup", keyup);
   };
   say("");
 }
@@ -613,7 +775,7 @@ function perfume(w) {
     else {
       w.querySelector(".apothecary").outerHTML =
         '<div class="pondReveal" aria-label="가을 연못에 홀로 떠 있는 작은 배"></div>';
-      win("향이 사라진 자리에 작은 배 한 척이 남았다.");
+      win(trialResultText[2]);
     }
   };
   $("#strength").value = trial.blend?.strength ?? 1;
@@ -634,72 +796,125 @@ function releaseMist(w, strength) {
   }
   setTimeout(() => field.remove(), 1400);
 }
+const cupNames = ["청자잔", "양각 청자잔", "두 귀 청동잔", "무늬 금잔"];
+const tasteFamilies = [
+  ["celadon", "carved-celadon", "bronze", "gold"],
+  ["plum", "plum", "plum", "plum"],
+  ["begonia", "peony", "rose", "peach"],
+];
+function tasteImage(key, label = "") {
+  return '<img class="item" src="art/taste/' + key + '.webp" alt="' + label + '">';
+}
 function mergeGame(w) {
   const W = 460,
     H = 360,
+    sizes = [44, 56, 67, 80],
     seq = [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0];
-  let pieces = [],
-    count = 0,
+  const pieces = [],
+    images = new Map(),
+    run = trial;
+  const familyNames = ["술잔", "청매", "꽃"];
+  let count = 0,
     score = 0,
+    highest = 0,
     aim = W / 2,
     frame = 0,
     prev = 0,
     ready = 0,
-    done = false,
     warning = 0;
+  let goalAt = null,
+    showingService = false;
   w.innerHTML =
-    '<div class="merge"><canvas id="bin" width="460" height="360" tabindex="0" aria-label="합성 상자. 좌우 방향키로 이동하고 스페이스로 투하"></canvas><aside><b>목표 술잔</b>' +
-    item(11) +
-    '<p id="upcoming"></p><p>같은 종류와 단계 두 개를 부딪쳐 합치세요.</p>' +
+    '<div class="merge"><aside class="drop-kit"><h3>다음 아이템</h3><div id="upcoming"></div>' +
+    '<strong id="mergeScore">0점</strong>' +
     btn("release", "아이템 투하", "primary") +
-    "</aside></div>";
+    '</aside><canvas id="bin" width="460" height="360" tabindex="0" aria-label="합성판. 좌우 방향키로 이동하고 스페이스로 투하"></canvas>' +
+    '<aside class="cup-growth"><h3>술잔 성장 순서</h3><ol>' +
+    tasteFamilies[0]
+      .map(
+        (key, i) =>
+          "<li>" +
+          tasteImage(key) +
+          "<span><small>" +
+          (i === 3 ? "목표 술잔" : i + 1 + "단계") +
+          "</small>" +
+          cupNames[i] +
+          "</span></li>",
+      )
+      .join("") +
+    "</ol></aside></div>";
   const cv = $("#bin"),
-    g = cv.getContext("2d");
-  const resolution = new ResizeObserver(([entry]) => {
-    const {width,height}=entry.contentRect;
-    if (!width || !height) return;
-    cv.width=Math.round(width*devicePixelRatio);
-    cv.height=Math.round(height*devicePixelRatio);
-    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-    g.imageSmoothingQuality="high";
-  });
-  resolution.observe(cv);
-  const images = Array.from({ length: 16 }, (_, i) => {
-    let im = new Image();
-    im.src = art("item" + i);
-    return im;
-  });
-  const radius = (l) => 18 + l * 5;
-  function icon(f, l) {
-    return f === 0 ? 8 + l : f === 1 ? 12 : Math.min(l, 7);
+    g = cv.getContext("2d"),
+    upcoming = $("#upcoming"),
+    growth = [...w.querySelectorAll(".cup-growth li")];
+  const nativeScale = Math.min(
+    ...tasteFamilies.flatMap((family) =>
+      family.map(
+        (key, level) => Math.max(tasteArt[key].width, tasteArt[key].height) / sizes[level],
+      ),
+    ),
+  );
+  function resize() {
+    cv.style.maxWidth = "min(100%, " + Math.floor((W * nativeScale) / devicePixelRatio) + "px)";
+    const width = Math.max(1, Math.round(cv.clientWidth * devicePixelRatio));
+    const height = Math.max(1, Math.round(cv.clientHeight * devicePixelRatio));
+    if (cv.width !== width || cv.height !== height) {
+      cv.width = width;
+      cv.height = height;
+    }
+    g.setTransform(width / W, 0, 0, height / H, 0, 0);
+    g.imageSmoothingQuality = "high";
   }
+  const observer = new ResizeObserver(resize);
+  observer.observe(cv);
+  for (const key of new Set(tasteFamilies.flat())) {
+    const im = new Image();
+    im.src = "art/taste/" + key + ".webp";
+    images.set(key, im);
+  }
+  function shape(f, l) {
+    const key = tasteFamilies[f][l],
+      art = tasteArt[key],
+      scale = sizes[l] / Math.max(art.width, art.height);
+    return { key, art, width: art.width * scale, height: art.height * scale, scale };
+  }
+  const shapes = tasteFamilies.map((family, f) => family.map((_, l) => shape(f, l)));
   function info() {
-    const family = seq[count % seq.length];
-    $("#upcoming").innerHTML =
-      item(icon(family, 0)) +
-      " 다음 · " +
-      ["술잔", "청매", "꽃"][family] +
-      " ｜ " +
-      score +
-      "점";
+    const f = seq[count % seq.length];
+    upcoming.innerHTML = tasteImage(tasteFamilies[f][0]) + "<span>" + familyNames[f] + "</span>";
+    $("#mergeScore").textContent = score + "점";
+    growth.forEach((li, i) => {
+      li.classList.toggle("reached", i <= highest);
+      if (i === highest) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+  }
+  function clampX(x, s) {
+    return Math.max(s.width / 2, Math.min(W - s.width / 2, x));
+  }
+  function nextShape() {
+    return shapes[seq[count % seq.length]][0];
   }
   function drop() {
-    if (trial?.phase !== "play" || done || overlay.open || performance.now() < ready) return;
+    if (
+      trial !== run ||
+      run.phase !== "play" ||
+      run.paused ||
+      overlay.open ||
+      goalAt !== null ||
+      performance.now() < ready
+    )
+      return;
     ready = performance.now() + 310;
-    pieces.push({
-      x: aim,
-      y: 22,
-      vx: 0,
-      vy: 10,
-      f: seq[count++ % seq.length],
-      l: 0,
-    });
+    const f = seq[count++ % seq.length],
+      s = shapes[f][0];
+    pieces.push({ x: clampX(aim, s), y: s.height / 2 + 2, vx: 0, vy: 10, f, l: 0, s });
     info();
     tone(245, 0.11);
   }
   function pos(e) {
-    const r = cv.getBoundingClientRect();
-    aim = Math.max(24, Math.min(W - 24, ((e.clientX - r.left) / r.width) * W));
+    const rect = cv.getBoundingClientRect();
+    aim = clampX(((e.clientX - rect.left - cv.clientLeft) / cv.clientWidth) * W, nextShape());
   }
   cv.onpointermove = pos;
   cv.onpointerdown = (e) => {
@@ -707,141 +922,193 @@ function mergeGame(w) {
     drop();
   };
   $("#release").onclick = drop;
-  function kd(e) {
-    if (trial?.phase !== "play" || overlay.open || done || e.target.closest?.("button")) return;
-    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) {
-      e.preventDefault();
-      if (e.key === " ") drop();
-      else
-        aim = Math.max(
-          24,
-          Math.min(W - 24, aim + (e.key === "ArrowRight" ? 15 : -15)),
-        );
+  function keydown(e) {
+    if (
+      run.phase !== "play" ||
+      run.paused ||
+      overlay.open ||
+      goalAt !== null ||
+      showingService ||
+      e.target.closest?.("button")
+    )
+      return;
+    if (!["ArrowLeft", "ArrowRight", " "].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === " ") drop();
+    else aim = clampX(aim + (e.key === "ArrowRight" ? 15 : -15), nextShape());
+  }
+  window.addEventListener("keydown", keydown);
+  cleanup = () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    window.removeEventListener("keydown", keydown);
+  };
+  function draw(s, x, y, ghost = false) {
+    const im = images.get(s.key);
+    if (!im.complete || !im.naturalWidth) return;
+    g.globalAlpha = ghost ? 0.52 : 1;
+    g.drawImage(im, x - s.width / 2, y - s.height / 2, s.width, s.height);
+    g.globalAlpha = 1;
+  }
+  function spanAt(s, relativeY) {
+    const rows = s.art.rows,
+      pos = Math.max(0, Math.min(rows.length - 1, (relativeY / s.height) * (rows.length - 1)));
+    const i = Math.floor(pos),
+      f = pos - i,
+      a = rows[i],
+      b = rows[Math.min(i + 1, rows.length - 1)];
+    return [(a[0] + (b[0] - a[0]) * f) * s.scale, (a[1] + (b[1] - a[1]) * f) * s.scale];
+  }
+  // Sample the actual lip, foot and side contours in board units. Upright pieces keep those axes.
+  function overlaps(p, q, dx = 0, dy = 0) {
+    const a = p.s,
+      b = q.s,
+      ax = p.x - a.width / 2,
+      ay = p.y - a.height / 2;
+    const bx = q.x + dx - b.width / 2,
+      by = q.y + dy - b.height / 2;
+    if (ax >= bx + b.width || bx >= ax + a.width) return false;
+    const top = Math.max(ay, by),
+      bottom = Math.min(ay + a.height, by + b.height);
+    if (bottom <= top) return false;
+    const steps = Math.max(1, Math.ceil((bottom - top) / 1.3));
+    for (let i = 0; i < steps; i++) {
+      const y = top + ((i + 0.5) * (bottom - top)) / steps,
+        aSpan = spanAt(a, y - ay),
+        bSpan = spanAt(b, y - by);
+      if (ax + aSpan[0] < bx + bSpan[1] && bx + bSpan[0] < ax + aSpan[1]) return true;
+    }
+    return false;
+  }
+  function contain(p) {
+    if (p.x < p.s.width / 2 || p.x > W - p.s.width / 2) {
+      p.x = clampX(p.x, p.s);
+      p.vx *= -0.34;
+    }
+    if (p.y >= H - p.s.height / 2) {
+      p.y = H - p.s.height / 2;
+      p.vy = p.vy > 32 ? -p.vy * 0.18 : Math.min(0, p.vy);
+      p.vx *= 0.89;
     }
   }
-  window.addEventListener("keydown", kd);
-  cleanup = () => {
-    done = true;
-    resolution.disconnect();
-    cancelAnimationFrame(frame);
-    window.removeEventListener("keydown", kd);
-  };
-  function draw(p, ghost = false) {
-    const r = radius(p.l),
-      im = images[icon(p.f, p.l)];
-    g.save();
-    g.globalAlpha = ghost ? 0.5 : 1;
-    g.beginPath();
-    g.arc(p.x, p.y, r, 0, Math.PI * 2);
-    g.fillStyle = ["#f3d9a9", "#c1cc91", "#dfbdc9"][p.f];
-    g.fill();
-    g.strokeStyle = "#9f805a";
-    g.stroke();
-    if (im.complete && im.naturalWidth) {
-      g.translate(p.x, p.y);
-      g.rotate(p.angle || 0);
-      g.drawImage(im, -r, -r, 2 * r, 2 * r);
+  function separate(p, q) {
+    const dx = q.x - p.x,
+      dy = q.y - p.y,
+      dist = Math.hypot(dx, dy);
+    const nx = dist ? dx / dist : 0,
+      ny = dist ? dy / dist : -1;
+    let low = 0,
+      high = 1;
+    while (overlaps(p, q, nx * high, ny * high)) high *= 2;
+    for (let i = 0; i < 5; i++) {
+      const mid = (low + high) / 2;
+      if (overlaps(p, q, nx * mid, ny * mid)) low = mid;
+      else high = mid;
     }
-    g.restore();
+    const floorP = p.y + p.s.height / 2 >= H - 0.02,
+      floorQ = q.y + q.s.height / 2 >= H - 0.02;
+    const share = floorP && ny < 0 ? 0 : floorQ && ny > 0 ? 1 : 0.5;
+    p.x -= nx * high * share;
+    p.y -= ny * high * share;
+    q.x += nx * high * (1 - share);
+    q.y += ny * high * (1 - share);
+    const v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+    if (v < 0) {
+      p.vx += v * nx * share;
+      p.vy += v * ny * share;
+      q.vx -= v * nx * (1 - share);
+      q.vy -= v * ny * (1 - share);
+    }
+    contain(p);
+    contain(q);
+  }
+  function combine(p, q, index) {
+    const base = Math.max(p.y + p.s.height / 2, q.y + q.s.height / 2);
+    p.l++;
+    p.s = shapes[p.f][p.l];
+    p.x = clampX((p.x + q.x) / 2, p.s);
+    p.y = Math.min(H, base) - p.s.height / 2;
+    p.vy = -35;
+    p.vx = (p.vx + q.vx) / 2;
+    pieces.splice(index, 1);
+    score += 10 * p.l;
+    if (p.f === 0) highest = Math.max(highest, p.l);
+    say(p.l > 1 ? "연쇄 합성! · " + (p.l + 1) + "단계" : "같은 재료가 합쳐졌어요.");
+    info();
+    tone(330 * 1.27 ** p.l, 0.28);
+    if (p.f === 0 && p.l === 3) {
+      goalAt = trialTime();
+      p.vx = p.vy = 0;
+      w.querySelector(".merge").classList.add("cup-complete");
+      run.base = score;
+      if (!run.practice) {
+        state.trialStep = { n: 3, score };
+        save();
+      }
+      say("목표 술잔 완성!");
+    }
   }
   function physics(dt) {
-    for (let p of pieces) {
-      const r = radius(p.l);
+    for (const p of pieces) {
       p.vy += 620 * dt;
       p.x += p.vx * dt;
-      p.angle = (p.angle || 0) + (p.vx * dt) / r;
       p.y += p.vy * dt;
-      if (p.x < r || p.x > W - r) {
-        p.x = Math.max(r, Math.min(W - r, p.x));
-        p.vx *= -0.38;
-      }
-      if (p.y > H - r) {
-        p.y = H - r;
-        p.vy = Math.abs(p.vy) > 32 ? -p.vy * 0.22 : 0;
-        p.vx *= 0.89;
-      }
+      contain(p);
     }
     for (let a = 0; a < pieces.length; a++)
       for (let b = a + 1; b < pieces.length; b++) {
-        let p = pieces[a],
-          q = pieces[b],
-          dx = q.x - p.x,
-          dy = q.y - p.y,
-          d = Math.hypot(dx, dy) || 0.001,
-          R = radius(p.l) + radius(q.l);
-        if (d >= R) continue;
+        const p = pieces[a],
+          q = pieces[b];
+        if (!overlaps(p, q)) continue;
         if (p.f === q.f && p.l === q.l && p.l < 3) {
-          p.x = (p.x + q.x) / 2;
-          p.y = (p.y + q.y) / 2;
-          p.vy = -42;
-          p.l++;
-          pieces.splice(b, 1);
-          score += 10 * p.l;
-          say(
-            p.l > 1
-              ? "연쇄 합성! · " + p.l + "단계"
-              : "같은 재료가 합쳐졌어요.",
-          );
-          info();
-          tone(330 * 1.27 ** p.l, 0.28);
-          if (p.f === 0 && p.l === 3) {
-            done = true;
-            trial.base = score;
-            if (!trial.practice) {
-              state.trialStep = { n: 3, score };
-              save();
-            }
-            trialCheckpoint("SERVING TIME!", 35, serve, true);
-            return;
-          }
+          combine(p, q, b);
+          if (goalAt !== null) return;
           break;
         }
-        let nx = dx / d,
-          ny = dy / d,
-          over = (R - d) / 2;
-        p.x -= nx * over;
-        p.y -= ny * over;
-        q.x += nx * over;
-        q.y += ny * over;
-        let v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
-        if (v < 0) {
-          p.vx += v * nx * 0.56;
-          p.vy += v * ny * 0.56;
-          q.vx -= v * nx * 0.56;
-          q.vy -= v * ny * 0.56;
-        }
+        separate(p, q);
       }
   }
   function tick(t) {
-    if (done) return;
-    let dt = prev ? Math.min((t - prev) / 1000, 0.04) : 0.016;
+    if (trial !== run || showingService) return;
+    if (cv.width !== Math.round(cv.clientWidth * devicePixelRatio)) resize();
+    const dt = prev ? Math.min((t - prev) / 1000, 0.04) : 0.016;
     prev = t;
-    if (trial?.phase==="play" && !overlay.open) {
-      for (let i = 0; i < 3 && !done; i++) physics(dt / 3);
-      if (done) return;
-      let jam = pieces.some((p) => p.y < 58 && Math.abs(p.vy) < 18);
-      warning = jam ? warning + dt : 0;
-      if (warning > 1.5) {
-        done = true;
-        failTrial(
-          "상자가 가득 찼어요",
-          score + "점 · 같은 재료를 모아 자리를 만들어 보세요.",
+    if (run.phase === "play" && !run.paused && !overlay.open) {
+      if (goalAt === null) {
+        for (let i = 0; i < 3 && goalAt === null; i++) physics(dt / 3);
+        const jam = pieces.some(
+          (p) => p.y - p.s.height / 2 < 45 && Math.abs(p.vy) < 18 && p.y > 30,
         );
+        warning = jam ? warning + dt : 0;
+        if (warning > 1.5) {
+          failTrial("상자가 가득 찼어요", score + "점 · 같은 재료를 모아 자리를 만들어 보세요.");
+          return;
+        }
+      } else if (trialTime() - goalAt >= 1.0) {
+        checkpoint();
         return;
       }
     }
     g.clearRect(0, 0, W, H);
-    g.setLineDash([7, 5]);
-    g.strokeStyle = warning > 0.35 ? "#e64c43" : "#ab6c66";
-    if (warning > 0.35) say("상자가 차고 있어요! 같은 재료를 붙여 보세요.");
+    g.setLineDash([5, 5]);
+    g.lineWidth = 0.9;
+    g.strokeStyle = warning > 0.35 ? "#d33829" : "#a77d58";
     g.beginPath();
     g.moveTo(0, 50);
     g.lineTo(W, 50);
     g.stroke();
     g.setLineDash([]);
-    draw({ x: aim, y: 22, f: seq[count % seq.length], l: 0 }, true);
-    pieces.forEach((p) => draw(p));
+    if (warning > 0.35) say("상자가 차고 있어요! 같은 재료를 붙여 보세요.");
+    const s = nextShape();
+    if (goalAt === null) draw(s, clampX(aim, s), s.height / 2 + 2, true);
+    for (const p of pieces) draw(p.s, p.x, p.y);
     frame = requestAnimationFrame(tick);
+  }
+  function checkpoint() {
+    showingService = true;
+    observer.disconnect();
+    window.removeEventListener("keydown", keydown);
+    trialCheckpoint("SERVING TIME!", 35, serve, true);
   }
   function serveChoices(name, legend, choices) {
     return (
@@ -871,8 +1138,11 @@ function mergeGame(w) {
   function serve() {
     say("목표 술잔 완성!");
     w.innerHTML =
-      '<div class="service">' +
-      item(11) +
+      '<div class="service gardenService"><div class="serviceScenery" aria-hidden="true">' +
+      '<i class="fenceLight"></i><i class="sunsetLight"></i><span class="servedCup">' +
+      tasteImage("gold") +
+      '</span></div><div class="serveTray">' +
+      tasteImage("gold", cupNames[3]) +
       "<h3>술잔을 어디에서 건넬까?</h3>" +
       serveChoices("where", "장소", [
         ["서쪽 정자", "pagoda"],
@@ -884,8 +1154,9 @@ function mergeGame(w) {
         ["밤", "lantern"],
       ]) +
       btn("give", "술잔을 건네기", "primary") +
-      "</div>";
-    const cup = w.querySelector(".service > img"),
+      "</div></div>";
+    w.classList.remove("twilight");
+    const cup = w.querySelector(".serveTray > img"),
       tray = $("#give");
     cup.draggable = true;
     cup.ondragstart = (e) => e.dataTransfer.setData("text/plain", "wine-cup");
@@ -897,420 +1168,27 @@ function mergeGame(w) {
     $("#when").onchange = () =>
       w.classList.toggle("twilight", $("#when input:checked").value === "1");
     $("#give").onclick = () => {
-      if ($("#when input:checked").value === "0")
-        say("이청조 │ 아직 해가 저렇게 높은데?");
-      else if ($("#when input:checked").value === "2")
-        say("이청조 │ 벌써 밤이 깊었네.");
-      else if ($("#where input:checked").value === "0")
-        say("이청조 │ 나 여기 있어. 거기 말고!");
+      if (trial.phase !== "play" || trial.paused || overlay.open) return;
+      if ($("#when input:checked").value === "0") say("이청조 │ 아직 해가 저렇게 높은데?");
+      else if ($("#when input:checked").value === "2") say("이청조 │ 벌써 밤이 깊었네.");
+      else if ($("#where input:checked").value === "0") say("이청조 │ 나 여기 있어. 거기 말고!");
       else {
-        w.querySelector(".service").inert = true;
+        const service = w.querySelector(".service");
+        service.classList.add("served");
+        service.inert = true;
+        say("동쪽 울타리 · 황혼 뒤");
         win("이청조 │ 오, 잘했네!");
       }
     };
   }
   if (trial.phase !== "guide" && !trial.practice && state.trialStep?.n === 3) {
-    done = true;
     trial.base = state.trialStep.score;
-    trialCheckpoint("SERVING TIME!", 35, serve, true);
+    checkpoint();
     return;
   }
   info();
   frame = requestAnimationFrame(tick);
   say("술잔을 한곳에, 다른 재료는 양옆에 모아 보세요.");
-}
-function dressGame(w) {
-  const groups = [
-    ["상의·겉옷", "얇은 옷", "두꺼운 겨울옷", "죽엽 도포", "무관복"],
-    ["하의", "자두색 치마", "남빛 바지"],
-    ["신발", "비단 신", "버선"],
-    ["머리 장식", "댕기", "금비녀"],
-    ["기타 소품", "빈손", "서찰", "청자 그릇"],
-  ];
-  const wardrobeArt = [
-    ["robe", "winter-coat", "bamboo-robe", "officer"],
-    ["skirt", "pants"],
-    ["shoe", 13],
-    ["ribbon", 14],
-    ["empty-hand", "letter", "bowl"],
-  ];
-  function wardrobeIcon(group, choice) {
-    const key = wardrobeArt[group][choice];
-    return typeof key === "number" ? item(key) : iconImage(key);
-  }
-  let picked = [-1, 1, 0, 0, 0],
-    mode = "dress",
-    frame = 0,
-    hits = 0,
-    progress = 0,
-    last = 0,
-    pressedAt = -9999,
-    keys = new Set(),
-    phase = 0;
-  function dress() {
-    w.innerHTML =
-      '<div class="wardrobe"><div class="costumes">' +
-      groups
-        .map(
-          (g, i) =>
-            "<fieldset><legend>" +
-            g[0] +
-            "</legend>" +
-            g
-              .slice(1)
-              .map(
-                (s, j) =>
-                  '<button draggable="true" data-g="' +
-                  i +
-                  '" data-j="' +
-                  j +
-                  '">' +
-                  wardrobeIcon(i, j) +
-                  s +
-                  "</button>",
-              )
-              .join("") +
-            "</fieldset>",
-        )
-        .join("") +
-      '</div><div id="model" class="model"><div class="look"><img class="bodyArt" src="' +
-      art("dress") +
-      '" alt="복장 모형"><img class="clothLayer" alt="" src="art/coat.webp"><img class="skirtLayer" alt="" src="art/skirt.webp"><div id="pin"></div><div id="socks"></div><div id="held"></div></div></div><aside id="wear"></aside></div>';
-    function paint() {
-      w.querySelectorAll("[data-g]").forEach((b) =>
-        b.classList.toggle("chosen", picked[+b.dataset.g] === +b.dataset.j),
-      );
-      $("#model").dataset.coat = String(picked[0]);
-      $("#model").dataset.skirt = String(picked[1]);
-      $("#pin").innerHTML = picked[3] === 1 ? item(14) : "";
-      $("#socks").innerHTML = picked[2] === 1 ? item(13) : "";
-      $("#held").innerHTML = picked[4] ? wardrobeIcon(4, picked[4]) : "";
-      $("#wear").innerHTML =
-        "<b>착용 중</b><p>" +
-        picked
-          .map((j, i) => (j < 0 ? "상의 선택" : groups[i][j + 1]))
-          .join(" · ") +
-        "</p>" +
-        btn("dressed", "그네 타러 가기", "primary");
-      $("#dressed").onclick = () => {
-        if (picked[0] !== 0) say("이청조 │ 그걸 입고 그네를 타겠다고?");
-        else if (picked[2] !== 1)
-          say("이청조 │ 그날 내 발이 어땠는지 다시 봐.");
-        else if (picked[3] !== 1)
-          say("見客入來，襪剗金釵溜。 금비녀를 챙겨 보세요.");
-        else {
-          beginSwing();
-        }
-      };
-    }
-    function choose(g, j) {
-      picked[g] = j;
-      paint();
-      tone(430, 0.1);
-    }
-    w.querySelectorAll("[data-g]").forEach((b) => {
-      b.onclick = () => choose(+b.dataset.g, +b.dataset.j);
-      b.ondragstart = (e) =>
-        e.dataTransfer.setData("text/plain", b.dataset.g + "," + b.dataset.j);
-    });
-    $("#model").ondragover = (e) => e.preventDefault();
-    $("#model").ondrop = (e) => {
-      e.preventDefault();
-      const a = e.dataTransfer.getData("text/plain").split(",").map(Number);
-      if (a.length === 2 && groups[a[0]]?.[a[1] + 1]) choose(...a);
-    };
-    paint();
-    say("시의 얇은 옷, 버선발, 흘러내릴 금비녀를 떠올리세요.");
-  }
-  function checkpoint(stage) {
-    if (!trial.practice) {
-      state.trialStep = { n: 4, stage, outfit: [...picked] };
-      save();
-    }
-  }
-  function beginSwing() {
-    checkpoint("swing");
-    trialCheckpoint("SWING TIME! · 30초 안에 목표 높이까지", 30, () => {
-      hits = 0;
-      phase = 0;
-      mode = "swing";
-      timing();
-    });
-  }
-  function beginRun() {
-    checkpoint("run");
-    mode = "waiting";
-    trialCheckpoint("RUN! · 18초 안에 문가로", 18, () => {
-      mode = "run";
-      progress = 0;
-      keys.clear();
-      run();
-    });
-  }
-  function timing() {
-    w.dataset.tactile = mode;
-    w.innerHTML =
-      '<div class="swingview"><div id="swingpic"></div><div class="gauge"><b></b><i></i></div></div><div class="rows">' +
-      btn(
-        "beat",
-        mode === "turn" ? "뒤돌아보기" : "그네 밀기",
-        "primary",
-        mode === "turn" ? "turn" : "swing",
-      ) +
-      "<span>금빛 구간에서 스페이스 또는 버튼</span></div>";
-    $("#beat").onclick = beat;
-    say(
-      mode === "turn"
-        ? "매실 향을 맡는 척하며 돌아보세요."
-        : "이청조 │ 자, 제대로 타 봐!",
-    );
-  }
-  function beat() {
-    if (overlay.open || performance.now() - pressedAt < 260) return;
-    pressedAt = performance.now();
-    if (Math.abs(Math.sin(phase)) > 0.33) {
-      if (mode === "turn") {
-        failTrial(
-          "너무 서둘렀어요",
-          "매실을 든 뒤 금빛 구간에서 뒤돌아보세요.",
-        );
-        return;
-      }
-      if (mode === "swing") hits = Math.max(0, hits - 1);
-      say("조금만 더 기다려 봐.");
-      return;
-    }
-    tone(590, 0.24);
-    if (mode === "turn") {
-      mode = "done";
-      w.dataset.tactile = "done";
-      w.innerHTML =
-        '<div class="service">' +
-        item(12) +
-        '<h3 lang="zh-Hant">倚門回首，卻把青梅嗅。</h3></div>';
-      win("문에 기대 돌아보며, 짐짓 푸른 매실을 맡는 척한다.");
-    } else if (++hits >= 3) {
-      beginRun();
-    } else say("바람을 탔어요 · " + hits + "/3");
-  }
-  function run() {
-    w.dataset.tactile = "run";
-    tone(245, 0.28);
-    w.innerHTML =
-      '<div class="runview"><div class="pathway" aria-label="문가에 손님이 도착했다"></div><div class="runtrack"><i id="runner" aria-hidden="true"></i><span>문가</span></div><div id="fallen"></div></div><div class="rows">' +
-      btn("walk", "문가로 달리기", "primary") +
-      "</div>";
-    w.style.setProperty("--travel", "1");
-    $("#walk").onclick = () => move(17);
-    say(
-      "" +
-        state.name +
-        " │ 아악! 손님 왔어요!　 이청조 │ 그러니까 얼른!　 → 문가로",
-    );
-  }
-  function move(d) {
-    progress = Math.min(100, Math.max(0, progress + d));
-    $("#runner").style.left = progress * 0.88 + "%";
-    w.style.setProperty("--travel", String(progress / 220 + 1));
-    if (progress > 40 && !$("#fallen img")) {
-      $("#fallen").innerHTML = item(14) + item(13);
-      say("" + state.name + " │ 신발! 제 신발!　 이청조 │ 신발은 나중에!");
-    }
-    if (progress < 100) return;
-    mode = "plum";
-    w.dataset.tactile = "plum";
-    w.innerHTML =
-      '<div class="service">' +
-      item(12) +
-      btn("plum", "푸른 매실 집기", "primary") +
-      "</div>";
-    $("#plum").onclick = () => {
-      mode = "turn";
-      timing();
-    };
-    say("문가의 푸른 매실을 집어 드세요.");
-  }
-  function kd(e) {
-    if (
-      trial?.phase !== "play" ||
-      overlay.open ||
-      mode === "dress" ||
-      mode === "done"
-    )
-      return;
-    if (e.key === " " && ["swing", "turn"].includes(mode)) {
-      e.preventDefault();
-      if (!e.repeat) beat();
-    }
-    if (mode === "run" && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
-      e.preventDefault();
-      keys.add(e.key);
-    }
-  }
-  function ku(e) {
-    keys.delete(e.key);
-  }
-  function tick(t) {
-    let dt = last ? Math.min(0.06, (t - last) / 1000) : 0;
-    last = t;
-    if (trial?.phase === "play" && !overlay.open && !document.hidden) {
-      phase += dt * (mode === "turn" ? 2.4 : 2);
-      if (["swing", "turn"].includes(mode)) {
-        w.querySelector(".gauge i").style.left =
-          50 + 44 * Math.sin(phase) + "%";
-        $("#swingpic").style.transform =
-          "scale(" +
-          (1.06 + 0.025 * Math.sin(phase)) +
-          ") translateY(" +
-          Math.sin(phase) * (2 + hits) +
-          "%)";
-      }
-      if (mode === "run" && keys.size)
-        move(dt * 62 * (keys.has("ArrowRight") ? 1 : -1));
-    }
-    if (mode !== "done") frame = requestAnimationFrame(tick);
-  }
-  window.addEventListener("keydown", kd);
-  window.addEventListener("keyup", ku);
-  cleanup = () => {
-    cancelAnimationFrame(frame);
-    window.removeEventListener("keydown", kd);
-    window.removeEventListener("keyup", ku);
-  };
-  trial.onPause = (on) => {
-    if (on) keys.clear();
-  };
-  if (trial.phase !== "guide" && !trial.practice && state.trialStep?.n === 4) {
-    picked = state.trialStep.outfit.slice();
-    if (state.trialStep.stage === "run") beginRun();
-    else beginSwing();
-  } else dress();
-  frame = requestAnimationFrame(tick);
-}
-
-function medallion(c, laying) {
-  let placed = [],
-    selected = -1,
-    revealed = false;
-  c.innerHTML =
-    '<div class="mission med"><header><div><small>처마 아래</small><h2>' +
-    (laying ? "오감 조각 내려놓기" : "마지막 조각 · 여운") +
-    '</h2></div></header><div class="medrow"><div id="rack"></div><div id="medal"></div></div><p id="puzzlemsg" role="status">조각을 끌어 같은 감각의 자리에 놓거나, 조각과 자리를 차례로 누르세요.</p></div>';
-  function update(arrived = -1) {
-    let m = $("#medal");
-    m.innerHTML = medalGraphic(placed, revealed, laying, arrived);
-    let r = $("#rack");
-    r.innerHTML = poems
-      .map(
-        (p, i) =>
-          '<button data-piece="' +
-          i +
-          '" draggable="' +
-          !placed.includes(i) +
-          '" ' +
-          (placed.includes(i) ? "disabled" : "") +
-          ' class="' +
-          (selected === i ? "chosen" : "") +
-          '">' +
-          medalGraphic([i], false, false, -1, i) +
-          p.sense +
-          "</button>",
-      )
-      .join("");
-    r.querySelectorAll("[data-piece]").forEach((b, i) => {
-      b.onclick = () => {
-        selected = i;
-        update();
-        $("#puzzlemsg").textContent =
-          poems[i].sense + " 조각을 놓을 자리를 골라 주세요.";
-      };
-      b.ondragstart = (e) => {
-        selected = i;
-        e.dataTransfer.setData("text/plain", String(i));
-      };
-    });
-    m.querySelectorAll("[data-slot]").forEach((node, i) => {
-      node.onclick = () => place(i);
-      node.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          place(i);
-        }
-      };
-      node.ondragover = (e) => e.preventDefault();
-      node.ondrop = (e) => {
-        e.preventDefault();
-        place(i);
-      };
-    });
-  }
-  function place(i) {
-    if (selected !== i || placed.includes(i)) {
-      $("#puzzlemsg").textContent = "조각의 무늬와 자리의 한자를 살펴보세요.";
-      return;
-    }
-    placed.push(i);
-    state.laidPieces = [...placed];
-    save();
-    selected = -1;
-    tone(460 + 55 * i);
-    update(i);
-    $("#puzzlemsg").textContent =
-      poems[i].sense + " 조각이 맞물렸다. " + placed.length + "/5";
-    if (placed.length === 5) finishLaying();
-  }
-  function finishLaying() {
-    $("#rack").innerHTML = btn(
-      "next",
-      "기억을 떠올린다",
-      "primary",
-      "bookmark",
-    );
-    $("#next").onclick = next;
-    $("#puzzlemsg").textContent = "다섯 조각이 한 판에 맞물렸다.";
-  }
-  function completeCenter(animate) {
-    revealed = true;
-    state.echoPlaced = true;
-    save();
-    $("#medal").innerHTML = medalGraphic(placed, true, false, animate ? 5 : -1);
-    $("#rack").innerHTML = btn(
-      "next",
-      "여운을 간직한다",
-      "primary",
-      "bookmark",
-    );
-    $("#next").onclick = next;
-    $("#puzzlemsg").textContent =
-      "餘韻 · 함께 보낸 시간이 한 풍경으로 이어진다.";
-    refreshPuzzleHud();
-    if (animate) playAwardSound("inlay");
-  }
-  function showCenter() {
-    $("#rack").innerHTML = btn(
-      "centerpiece",
-      "마지막 조각을 놓는다",
-      "primary",
-    );
-    const piece = $("#centerpiece");
-    piece.draggable = true;
-    piece.ondragstart = (e) => e.dataTransfer.setData("text/plain", "echo");
-    piece.onclick = () => completeCenter(true);
-    const center = $("#medal [data-center]");
-    center.ondragover = (e) => e.preventDefault();
-    center.ondrop = (e) => {
-      e.preventDefault();
-      if (e.dataTransfer.getData("text/plain") === "echo") completeCenter(true);
-    };
-    $("#puzzlemsg").textContent =
-      "다섯 감각이 모였다. 마지막 기억을 가운데 놓으세요.";
-  }
-  placed = laying ? [...(state.laidPieces || [])] : [...state.collected];
-  revealed = !!state.echoPlaced;
-  update();
-  if (laying && placed.length === 5) finishLaying();
-  else if (revealed) completeCenter(false);
-  else if (placed.length === 5) showCenter();
 }
 
 function paintGarden(panel, after) {

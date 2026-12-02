@@ -20,7 +20,8 @@ let scoreFade = 0,
   awardAudio = null;
 
 function scoreName(e) {
-  if (!e) return "";
+  if (!e || e.id === "05-C") return "";
+  if (e.shot) return e.bg === "garden" && e.shot !== "endRecall" ? "evening-garden" : "";
   if (e.type === "mission" && e.n === 1) return "";
   if (e.words === "조용한 시간" || e.id === "10-C") return "drips";
   return roomScores[e.bg] || "";

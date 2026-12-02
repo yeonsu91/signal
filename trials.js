@@ -2,7 +2,11 @@
 const trialInfo = [
   [
     "70초 안에 달라진 곳 다섯 군데를 찾아보세요!",
-    "두 마당을 비교해 달라진 곳을 누르세요. 힌트는 아직 찾지 않은 자리 하나를 비춰 줍니다.",
+    {
+      steps: [
+        "두 그림 중 한쪽에서 다른 곳을 누르세요. [힌트 보기]를 누르면 이청조가 단서를 줍니다. 같은 곳의 위치를 보려면 [추가 힌트 보기]를 누르세요.",
+      ],
+    },
     "ALL FOUND!",
     "거봐. 그대로는 아니지?",
     "꽃만 보지 말고, 바람이 지나간 자리도 봐.",
@@ -10,7 +14,14 @@ const trialInfo = [
   ],
   [
     "빗소리를 따라 연주해 보세요!",
-    "방울이 금빛 선에 닿을 때 D·F·J·K를 누르거나 레인 아래를 터치하세요. 긴 방울은 끝까지, 짝지은 방울은 동시에 눌러요. 오동잎·꽃잎·날개씨는 흘려보내세요. 잘못 누르면 콤보가 끊기고 최대 50점을 잃어요. 55초 동안 정확도 60% 이상이면 성공해요.",
+    {
+      steps: [
+        "방울이 금색 선에 닿으면 해당 레인의 키를 누르세요. 왼쪽부터 D, F, J, K입니다. 터치할 때는 레인 아래 버튼을 누르세요.",
+        "긴 방울은 꼬리가 선에 닿을 때까지 누르세요.",
+        "연습 모드에서는 나란히 오는 두 방울을 함께 누르고, 오동잎은 흘려보내세요.",
+      ],
+      mainRule: rainPlaySeconds + "초 연주에서 정확도 " + rainClearPercent + "% 이상이면 클리어.",
+    },
     "RHYTHM CLEAR!",
     "잘 들었네.",
     "첫 빗방울부터 천천히 들어 봐.",
@@ -18,7 +29,11 @@ const trialInfo = [
   ],
   [
     "90초 안에 시 속 향기를 완성해 보세요!",
-    "꽃을 향병에 담고 농도와 계절을 고르세요. 배합한 뒤 연못에 분사해 시 속 풍경을 되살리세요.",
+    {
+      steps: [
+        "꽃을 누르거나 향병에 끌어 놓으세요. 농도와 계절을 고른 뒤 [배합하기]를 누르세요. 마지막으로 [연못에 분사]를 누르세요.",
+      ],
+    },
     "PERFECT BLEND!",
     "그래. 바로 그 향이야.",
     "괜찮아. 어떤 꽃이었는지부터 다시 떠올려 봐.",
@@ -26,21 +41,37 @@ const trialInfo = [
   ],
   [
     "술잔을 완성하고 스승님께 가져다주세요!",
-    "상자를 눌러 같은 재료를 합치세요. 합성은 무제한입니다. 술잔이 완성되면 35초 안에 시 속 장소와 시간을 골라 건네세요.",
+    {
+      steps: [
+        "합성판에서 재료를 떨어뜨릴 곳을 누르세요. 키보드는 ← → 키로 이동하고 스페이스 키로 떨어뜨립니다.",
+        "같은 종류, 같은 단계의 재료 2개를 합치세요. 4단계 무늬 금잔을 만들면 서빙을 시작할 수 있습니다.",
+      ],
+      mainRule: "본편은 합성 시간 제한 없음 · 서빙 35초",
+    },
     "MISSION CLEAR!",
     "오, 잘했네!",
     "술잔은 준비됐으니, 이번엔 장소만 잘 찾아봐.",
     "bowl",
   ],
   [
-    "옷을 고르고, 그네를 타고, 손님을 피해보세요!",
-    "코디는 무제한입니다. 30초 안에 금빛 구간에서 스페이스로 그네를 밀고, 손님이 오면 18초 안에 방향키로 문가에 가서 매실을 집고 뒤돌아보세요.",
-    "ESCAPE SUCCESS!",
-    "글쎄?",
-    "그때도 이렇게 정신없었지.",
-    "swing",
+    "그네에서 막 내려온 이청조의 옷차림을 완성하세요.",
+    {
+      steps: [
+        "오른쪽에서 부위를 고르고 화살표로 옷을 넘겨 보세요.",
+        "아이템을 캐릭터에게 끌어 놓으세요. 상품 선택 → 캐릭터 한 번 누르기로도 입힐 수 있습니다.",
+        "시간제한은 없습니다. 옷을 다 입혔으면 [코디 완성]을 누르세요.",
+      ],
+    },
+    "코디 완성",
+    "",
+    "",
+    "robe",
   ],
 ];
+const trialResultText = {
+  2: "향 배합 성공",
+  3: "중양절의 술잔을 이청조에게 건넸다.",
+};
 let trial = null;
 function disposeTrial() {
   if (trial) cancelAnimationFrame(trial.frame);
@@ -68,7 +99,7 @@ function trialDialog(title, message, html = false) {
     "<h2>" +
       title +
       "</h2>" +
-      (html ? message : "<p>" + esc(message) + "</p>") +
+      (html ? message : "<p>" + esc(message).replaceAll("\n", "<br>") + "</p>") +
       btn("shut", "돌아가기"),
   );
   $("#shut").onclick = closeModal;
@@ -94,22 +125,35 @@ function trialTools() {
 }
 function bindTrialTools() {
   const n = trial.n;
-  $("#how").onclick = () => trialDialog(titles[n], trialInfo[n][1]);
+  $("#how").onclick = () => {
+    const { steps, mainRule } = trialInfo[n][1];
+    const rules = mainRule && !trial.practice ? [...steps, mainRule] : steps;
+    const lesson = trial.practice && n === 1 && $("#lessonHint");
+    const message = lesson
+      ? lesson.textContent || rainLessons[0].hint
+      : rules.join("\n");
+    trialDialog(titles[n], message);
+  };
   $("#clue").onclick = () => trialDialog("시 다시 보기", poemHTML(n), true);
 }
+let preparedTrialScene = null;
+const resultSceneKeys = ["garden", "emptyChairHold", "emptyBoatHold", "cupReceiveHold", "swing"];
+function prepareTrialScene(n) {
+  if (!grounds[n]) return null;
+  if (preparedTrialScene?.n === n) return preparedTrialScene;
+  const key = n === 1 ? "rain-eaves" : n === 3 ? "chrysanthemum-table" : grounds[n];
+  const entrance = prepareSceneImage(art(key));
+  const result = key === resultSceneKeys[n] ? entrance : prepareSceneImage(art(resultSceneKeys[n]));
+  preparedTrialScene = { n, entrance, result };
+  return preparedTrialScene;
+}
 function missionScene(c, n) {
-  const rewardScenes = [
-    "garden",
-    "emptyChairHold",
-    "emptyBoatHold",
-    "cupReceiveHold",
-    "plumTurnHold",
-  ];
+  const scenery = prepareTrialScene(n);
   c.innerHTML =
     '<section class="mission trial" data-n="' +
     n +
     '" style="--scene:url(' +
-    art(grounds[n]) +
+    scenery.entrance.url +
     ')"><header><div class="trial-heading"><small>' +
     poems[n].sense +
     " · " +
@@ -122,11 +166,12 @@ function missionScene(c, n) {
   trial = { n, root: c.firstElementChild, frame: 0, practice: false };
   trial.root.style.setProperty(
     "--result-scene",
-    "url(" + art(rewardScenes[n]) + ")",
+    "url(" + scenery.result.url + ")",
   );
   c.querySelector("header").prepend($("#puzzleHud"));
   c.querySelector(".trialNav").append($("#journal"), $("#settings"));
   bindTrialTools();
+  if (n === 4) { startStoryWardrobe(); return; }
   const record = state.records?.[n];
   if (record && state.collected.includes(n)) rewardTrial();
   else if (record) showTrialResult(record);
@@ -148,8 +193,7 @@ function trialTitle() {
       .map((k) => '<b class="keyDrop">' + k + "</b>")
       .join(""),
     item(0) + item(6) + item(15) + item(7),
-    item(8) + item(8) + item(11),
-    iconImage("robe") + item(14) + iconImage("swing"),
+    tasteImage("celadon") + tasteImage("celadon") + tasteImage("gold"),
   ];
   artStage(
     '<div class="titleMotif">' +
@@ -185,28 +229,29 @@ function trialTitle() {
 const trialInstructions = [
   [
     "두 마당을 비교해요",
-    "두 그림에서 달라진 곳 다섯 군데를 찾으세요. 어느 쪽 그림을 눌러도 발견할 수 있어요.",
-    "70초 · 막히면 힌트",
+    "두 그림에서 다른 곳 5개를 누르세요. 어느 쪽 그림을 눌러도 됩니다.",
+    "제한 시간 70초",
   ],
   [
     "방울을 연주해요",
-    "방울이 금빛 선에 닿으면 해당 레인의 D·F·J·K를 누르세요. 긴 방울은 끝까지, 겹친 방울은 동시에 누르세요.",
-    "55초 · 오동잎·꽃잎·날개씨는 흘려보내기 · 정확도 60%",
+    [
+      "방울이 금색 선에 닿으면 그 아래에 표시된 키를 누르세요. 터치할 때는 레인 아래 버튼을 누르세요.",
+      "긴 방울은 꼬리가 금색 선에 닿을 때까지 누르세요.",
+    ].join("\n"),
+    rainPlaySeconds + "초 연주 · 정확도 " + rainClearPercent + "% 이상",
   ],
   [
     "시 속의 향을 만들어요",
-    "꽃을 향병에 담고 향의 농도와 계절을 고르세요. 배합한 향수를 연못에 뿌려 보세요.",
+    "꽃을 눌러 향병에 담으세요. 농도와 계절을 고른 뒤 [배합하기], [연못에 분사]를 차례로 누르세요.",
     "90초 · 꽃은 클릭하거나 끌어 담기",
   ],
   [
     "같은 재료를 합쳐요",
-    "상자에서 떨어뜨릴 위치를 누르세요. 같은 재료 둘이 만나면 한 단계 자라요. 목표 술잔을 완성하고 시 속 장소와 시간에 건네세요.",
+    [
+      "재료를 떨어뜨릴 곳을 누르세요. 종류와 단계가 같은 재료 2개가 닿으면 합쳐집니다.",
+      "술잔을 합쳐 4단계 무늬 금잔을 만드세요.",
+    ].join("\n"),
     "합성은 무제한 · 서빙은 35초",
-  ],
-  [
-    "그네를 타고 문가로 달려요",
-    "시 속 옷을 입고 금빛 구간에서 스페이스를 눌러 그네를 밀어요. 손님이 오면 방향키로 이동해 매실을 집고 뒤돌아보세요.",
-    "코디는 무제한 · 그네 30초 · 탈출 18초",
   ],
 ];
 function trialGuide() {
@@ -217,14 +262,15 @@ function trialGuide() {
   dialog.className = "trialGuide";
   dialog.setAttribute("aria-labelledby", "guideTitle");
   const [heading, instructions, rule] = trialInstructions[n];
+  const firstLesson = practice && n === 1;
   dialog.innerHTML =
     "<small>" +
     poems[n].sense +
     ' · 게임 방법</small><h2 id="guideTitle">' +
-    heading +
+    (firstLesson ? rainLessons[0].name : heading) +
     "</h2><p>" +
-    instructions + "</p>" +
-    (n === 1 ? '<div class="obstacle-key">'+obstacleKey()+'</div>' : "") +
+    (firstLesson ? rainLessons[0].hint : instructions) + "</p>" +
+    (n === 1 && !practice ? '<div class="obstacle-key">'+obstacleKey()+'</div>' : "") +
     "<strong>" +
     (practice ? (n === 1 ? "첫 악구 연습" : "시간제한 없는 연습") : rule) +
     "</strong>" +
@@ -233,25 +279,26 @@ function trialGuide() {
   dialog.oncancel = (e) => e.preventDefault();
   dialog.showModal();
   $("#acceptGuide").onclick = () => {
-    trial.primeMusic?.();
     dialog.close();
     dialog.remove();
-    const work = $("#work");
-    work.inert = true;
-    trialCount(
-      () => {
-        work.inert = false;
-        if (!practice && state.trialStep?.n === n && (n === 3 || n === 4)) {
-          cleanup();
-          cleanup = () => {};
-          mountTrial();
-        }
-        activateTrial();
-      },
-      "",
-      true,
-    );
+    countMountedTrial(() => {
+      if (!practice && state.trialStep?.n === n && n === 3) {
+        cleanup();
+        cleanup = () => {};
+        mountTrial();
+      }
+      activateTrial();
+    });
   };
+}
+function countMountedTrial(begin = activateTrial) {
+  trial.primeMusic?.();
+  const work = $("#work");
+  work.inert = true;
+  trialCount(() => {
+    work.inert = false;
+    begin();
+  }, "", true);
 }
 function trialCount(begin, label = "", overBoard = false) {
   trialStage("count");
@@ -270,9 +317,11 @@ function trialCount(begin, label = "", overBoard = false) {
     );
   say("");
   const t = trial;
+  const downbeat = t.n === 1 && !t.practice;
+  const countLabels = downbeat ? ["4", "3", "2", "1"] : ["3", "2", "1", "GO!"];
   function tick() {
     if (trial !== t) return;
-    const step = Math.floor(trialTime() / 0.65);
+    const step = Math.floor(trialTime() / (downbeat ? rainCountBeat : 0.65));
     if (step >= 4) {
       curtain?.remove();
       trialStage("play");
@@ -281,8 +330,8 @@ function trialCount(begin, label = "", overBoard = false) {
     }
     if (step !== t.last) {
       t.last = step;
-      $("#countNumber").textContent = ["3", "2", "1", "GO!"][step];
-      tone(step === 3 ? 735 : 390, 0.09);
+      $("#countNumber").textContent = countLabels[step];
+      tone(step === 3 ? 735 : 390, 0.09, undefined, downbeat ? 0.035 : 0.06);
     }
     t.frame = requestAnimationFrame(tick);
   }
@@ -290,7 +339,7 @@ function trialCount(begin, label = "", overBoard = false) {
 }
 function mountTrial() {
   const n = trial.n;
-  [differences, rhythm, perfume, mergeGame, dressGame][n]($("#work"));
+  [differences, rhythm, perfume, mergeGame][n]($("#work"));
 }
 function startTrial() {
   mountTrial();
@@ -370,12 +419,16 @@ function trialCheckpoint(label, seconds, begin, ready = false) {
     return;
   }
   trialStage("ready");
+  const serveAction = "장소와 시간을 고른 뒤 [술잔을 건네기]를 누르세요.";
+  const instructions = t.practice
+    ? serveAction
+    : "[준비 완료]를 누르면 카운트다운 후 35초가 시작됩니다. " + serveAction;
   artStage(
     '<div class="titleMotif">' +
-      item(11) +
+      tasteImage("gold", cupNames[3]) +
       "</div><h2>" +
       label +
-      "</h2><p>35초 안에 알맞은 장소와 시간을 찾아 술잔을 건네세요!</p>" +
+      "</h2><p>" + instructions + "</p>" +
       btn("serveReady", "준비 완료", "primary", "bowl"),
   );
   $("#serveReady").onclick = count;
@@ -386,8 +439,10 @@ function failTrial(title, message) {
   cancelAnimationFrame(trial.frame);
   trialStage("failed");
   const n = trial.n;
-  if (trial.n === 1) trial.onPause = null;
-  tone(310, 0.35, undefined, 0.08, "triangle", 145);
+  if (n === 1) {
+    trial.onPause = null;
+    tone(310, 0.15, undefined, 0.02, "sine", 205);
+  } else tone(310, 0.35, undefined, 0.08, "triangle", 145);
   if (n === 2 && trial.blend)
     trial.root.style.setProperty(
       "--sample-wash",
@@ -429,7 +484,10 @@ function failTrial(title, message) {
     }
     cleanup();
     cleanup = () => {};
-    trialCount(startTrial);
+    if (n === 1) {
+      mountTrial();
+      countMountedTrial();
+    } else trialCount(startTrial);
   };
   if ($("#tip"))
     $("#tip").onclick = () => {
@@ -443,14 +501,14 @@ function failTrial(title, message) {
       trialDialog(
         n === 0 ? "마당의 흔적" : "현재 조합",
         n === 0
-          ? "꽃의 수, 잎의 숱, 땅에 떨어진 꽃잎과 가지 끝을 살펴보세요."
+          ? "다시 도전할 때 [힌트 보기]를 눌러 이청조의 말을 들어 보세요. [추가 힌트 보기]를 누르면 그곳에 동그라미가 나타납니다."
           : trial.recipe || "아직 담은 재료가 없어요.",
       );
     };
 }
 function win(message, stats = {}) {
   if (!trial || trial.phase !== "play") return;
-  const remaining = Math.max(0, Math.ceil(trial.limit - trialTime()));
+  const remaining = Math.max(0, Math.ceil(trial.limit - (stats.completedAt ?? trialTime())));
   if (trial.limit && !remaining) {
     failTrial("TIME UP!", "시간이 다 되었어요.");
     return;
@@ -480,25 +538,31 @@ function win(message, stats = {}) {
   cancelAnimationFrame(t.frame);
   trialStage("settle");
   $("#work").inert = true;
-  if (t.n === 0) $("#work").classList.add("joinGardens");
+  const settleSeconds = t.n === 0 || t.n === 3 ? 1.5 : 0.78;
   function settle() {
     if (trial !== t) return;
-    if (trialTime() < (t.n === 0 ? 1.25 : 0.78)) {
+    if (trialTime() < settleSeconds) {
       t.frame = requestAnimationFrame(settle);
       return;
     }
     $("#work").inert = false;
-    $("#work").classList.remove("joinGardens");
     showTrialResult(record,true);
   }
   settle();
 }
 function showTrialResult(r, celebrate = false) {
+  const t = trial;
+  const image = prepareTrialScene(t.n).result;
+  if (!image.ready && t.phase === "settle") {
+    image.onReady = () => {
+      if (trial === t && t.phase === "settle") showTrialResult(r, celebrate);
+    };
+    return;
+  }
   cancelAnimationFrame(trial.frame);
   trialStage("result");
   const n = trial.n;
-  const detail =
-    r.detail || (n === 3 ? "중양절의 술잔을 이청조에게 건넸다." : r.message);
+  const detail = r.detail || trialResultText[n] || r.message;
   artStage(
     '<strong class="result-rank">' +
       (r.practice
@@ -517,15 +581,12 @@ function showTrialResult(r, celebrate = false) {
         ? " · 기본 " + r.base + " + 남은 " + r.remaining + "초 × 10"
         : "") +
       "</p><blockquote>" +
-      (n === 4
-        ? esc(state.name) + " “……이거 진짜 안 들킨 것 같아요?”<br>"
-        : "") +
       "이청조 “" +
       trialInfo[n][3] +
       "”</blockquote>" +
       btn(
         "finish",
-        r.practice ? "타이틀로" : poems[n].sense + " 조각 받기",
+        r.practice ? (n === 1 ? "본 연주 시작" : "타이틀로") : poems[n].sense + " 조각 받기",
         "primary",
         "piece",
       ),
@@ -538,6 +599,11 @@ function showTrialResult(r, celebrate = false) {
     if (r.practice) {
       trial.retry = null;
       trial.practice = false;
+      if (n === 1) {
+        mountTrial();
+        countMountedTrial();
+        return;
+      }
       trialTitle();
       return;
     }
@@ -560,7 +626,6 @@ function rewardTrial() {
       medalGraphic(
         state.collected,
         !!state.echoPlaced,
-        false,
         earned ? n : -1,
       ) +
       "</div><h2>" +
@@ -570,5 +635,5 @@ function rewardTrial() {
   );
   if (earned) playAwardSound("inlay");
   say("");
-  $("#storyBack").onclick = next;
+  $("#storyBack").onclick = n === 4 ? advance : next;
 }

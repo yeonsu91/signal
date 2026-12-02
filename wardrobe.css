@@ -1,0 +1,92 @@
+/* Spring garden, fixed Song figure and dressing cabinet. The furniture and controls are ImageGen raster originals. */
+.mission.trial[data-n="4"]:has(.ward-room) {
+  padding:clamp(7px,1.35vh,17px) clamp(10px,2.3vw,40px) clamp(3px,.8vh,12px);
+  gap:0;isolation:isolate;background:#c0b89b url(art/swing.webp) center/cover;
+}
+.mission.trial:has(.ward-room)::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#302a26a6 0,#302a2630 12%,transparent 28%),linear-gradient(90deg,#332b2330,transparent 35%,#4b39261c);
+}
+.trial:has(.ward-room) header {position:relative;z-index:2;min-height:3.7em;flex:none;align-items:center;color:#fff6dd;text-shadow:0 1px 3px #3d281b}
+.trial:has(.ward-room) header small{color:#ffe6b4}
+.trial:has(.ward-room) header .trialNav{margin-right:0}
+.trial:has(.ward-room) #work{container-type:size;overflow:visible}
+.ward-room{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);align-items:stretch;gap:1%;color:#402c32}
+.ward-stage{position:relative;min-height:0;isolation:isolate}
+.ward-verse{position:absolute;top:4%;left:1%;z-index:1;max-width:48%;padding:.8em 1.05em .85em;color:#fff9e8;background:linear-gradient(95deg,#352e29df,#443b31b5 74%,#443b3100);border-left:2px solid #e1b87a;text-shadow:0 1px 2px #352520;pointer-events:none}
+.ward-verse strong{font:600 clamp(13px,1.12vw,18px)/1.4 var(--font-reading)}
+.ward-verse p{font:500 clamp(14px,1.3vw,21px)/1.6 var(--font-hanja,"Noto Serif TC Game",serif);margin:.25em 0;white-space:pre-line;color:#fff0c3}
+.ward-verse span{display:block;font:400 clamp(12px,.96vw,15px)/1.5 var(--font-ui);word-break:keep-all}
+.ward-doll{position:absolute;bottom:.5%;left:56%;transform:translateX(-50%);height:98%;max-width:100%;isolation:isolate}
+.ward-look,.ward-zones{position:absolute;inset:0}
+.ward-look img,.ward-glint,.ward-zone{position:absolute;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.ward-look .ward-brim{filter:drop-shadow(0 1.2px 1px #39262248)}
+.ward-floor{position:absolute;bottom:.8%;left:56%;width:28%;height:3.5%;transform:translateX(-50%);background:radial-gradient(ellipse,#30271f66,transparent 67%)}
+.ward-zone{pointer-events:auto;appearance:none;background:transparent;border:1px solid transparent;border-radius:45%;box-shadow:none;min-width:0;min-height:0;padding:0;cursor:default}
+.ward-zone:hover,.ward-zone:active,.ward-zone:disabled{background:transparent;box-shadow:none;transform:none}
+.ward-zone.aimed,.ward-zone:focus-visible{border:2px dashed #ffedb4;background:#fff2b31c;box-shadow:0 0 16px #e1c67e93;cursor:pointer}
+.ward-glint{opacity:0;z-index:2;border-radius:50%;background:radial-gradient(ellipse,transparent 34%,#fff1b599 54%,transparent 72%)}
+.ward-silk{position:absolute;inset:0;pointer-events:none;background:linear-gradient(96deg,transparent 12%,#fff8dc44 27%,#fff7dcdd 45%,#f6c9a5b0 51%,#fff7e28c 57%,transparent 78%);z-index:3}
+.ward-room.revealing .ward-floor{box-shadow:0 -60px 160px 65px #fff0b293}
+.ward-cabinet{height:98%;width:min(100%,88cqh);align-self:center;justify-self:center;position:relative;background:url(art/wardrobe/cabinet.webp) center/100% 100% no-repeat;filter:drop-shadow(0 .45em .6em #3e281f55);container-type:inline-size}
+.ward-panel{position:absolute;inset:10.3% 13% 20.3%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:1.2%;text-align:center}
+.ward-tabs{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2%;align-items:start}
+.ward-tab,.ward-arrow,.ward-pick,.ward-clear,.ward-finish,.ward-quote{appearance:none;border:0;box-shadow:none;padding:0;min-width:0;min-height:0;background:transparent;color:#4a3340;text-shadow:none;cursor:pointer;border-radius:0;font-family:var(--font-ui)}
+.ward-room button:not(.ward-zone):focus-visible{outline:2px solid #713e58;outline-offset:2px}
+.ward-room button:not(.ward-zone,.ward-pick):not(:disabled):active{transform:translateY(2px) scale(.96)}
+.ward-tab{position:relative;display:grid;justify-items:center;gap:.1em;font-size:clamp(10px,2.25cqw,15px);line-height:1.3;white-space:nowrap}
+.ward-tab img{width:min(78%,9.2cqw);height:auto;pointer-events:none}
+.ward-tab[aria-pressed=true]{color:#72324d;font-weight:700}
+.ward-tab[aria-pressed=true] img{filter:drop-shadow(0 2px 2px #845334) brightness(1.08)}
+.ward-tab[aria-pressed=true]::after{content:"";width:45%;height:2px;background:#976045;margin-top:.14em}
+.ward-window{display:grid;grid-template-columns:11% minmax(0,1fr) 11%;align-items:center;justify-items:center;align-self:stretch;width:100%;min-height:0;gap:2%}
+.ward-pick{width:100%;height:100%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;overflow:visible}
+.ward-pick img{max-width:98%;max-height:94%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 4px 5px #48323828);-webkit-user-drag:none;user-select:none}
+.ward-pick.lifting img{opacity:.22}
+.ward-room .ward-arrow{width:100%;aspect-ratio:1;background:url(art/wardrobe/arrow.webp) center/contain no-repeat}
+.ward-arrow.next{scale:-1 1}
+.ward-arrow:disabled{opacity:.32;cursor:default}
+.ward-room button:not(.ward-zone):hover{box-shadow:none}
+.ward-room :is(.ward-tab,.ward-pick,.ward-clear,.ward-quote):hover{background:transparent}
+.ward-arrow:hover,.ward-tab:hover,.ward-finish:hover,.ward-quote:hover{text-decoration:underline;filter:brightness(1.07)}
+.ward-caption{width:100%;align-self:end;min-height:4.7em;display:grid;align-content:center;justify-items:center;gap:.25em;padding:.1em .3em 0}
+.ward-item-line{display:flex;align-items:center;justify-content:center;gap:.55em}
+.ward-item-line small,.ward-worn{font:600 clamp(10px,2.25cqw,15px)/1.25 var(--font-ui);color:#784956}
+.ward-worn:not(:empty){padding:.13em .48em;border:1px solid #b29378;border-radius:3px}
+.ward-name{font:700 clamp(14px,4.15cqw,30px)/1.2 var(--font-title);margin:0;color:#432936;word-break:keep-all}
+.ward-texture{margin:0;font:500 clamp(11px,2.65cqw,17px)/1.45 var(--font-reading);color:#614644;word-break:keep-all}
+.ward-bottom{position:absolute;top:104%;width:100%;height:15%;display:flex;align-items:center;justify-content:center;gap:4%}
+.ward-room .ward-finish{min-width:41%;height:88%;padding:0 1.4em;background:url(art/wardrobe/finish.webp) center/100% 100% no-repeat;color:#fff3d9;font:650 clamp(13px,3cqw,22px)/1.2 var(--font-reading);white-space:nowrap}
+.ward-clear,.ward-quote{color:#493234;border-bottom:1px solid currentColor;font-size:clamp(11px,2.5cqw,16px)}
+.ward-clear{position:absolute;left:0;color:#fff2d6;text-shadow:0 1px 2px #301714}
+.ward-feedback{position:absolute;bottom:-1%;left:-4%;right:-4%;z-index:4;background:url(art/wardrobe/paper.webp) center/100% 100% no-repeat;padding:3% 8%;display:grid;justify-items:center;gap:.25em;color:#442d32;filter:drop-shadow(0 3px 3px #40271b33)}
+.ward-feedback strong{font:700 clamp(12px,2.7cqw,18px)/1.15 var(--font-ui);color:#783e54}
+.ward-feedback p{font:550 clamp(13px,3.05cqw,21px)/1.45 var(--font-reading);margin:0;word-break:keep-all}
+.ward-feedback[hidden],.ward-clear[hidden],.ward-quote[hidden]{display:none}
+.ward-room.answer .ward-caption{visibility:hidden}
+.ward-room.finished .ward-pick{pointer-events:none}.ward-room.finished .ward-tab{opacity:.78}
+.ward-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ward-drag{position:fixed;z-index:2147483640;pointer-events:none;object-fit:contain;filter:drop-shadow(0 6px 9px #452c32aa);user-select:none}
+@media (max-width:720px) and (orientation:portrait){
+  .trial:has(.ward-room) header{padding-right:0;gap:3px;min-height:0}
+  .trial:has(.ward-room) .trial-heading h2{font-size:19px}
+  .ward-room{grid-template-columns:1fr .98fr;gap:0}
+  .ward-doll{max-width:none;height:min(70%,81vw);left:51%;bottom:12%}
+  .ward-cabinet{width:108%;height:min(66%,105vw);margin-left:-8%}
+  .ward-verse{top:1%;left:2%;max-width:185%;padding:.45em .75em}
+  .ward-verse p,.ward-verse span{font-size:11px}
+  .ward-floor{left:51%;bottom:12%}
+  .ward-tab span{font-size:9px;white-space:normal}
+  .ward-caption{min-height:3.6em}
+  .ward-texture{font-size:10px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .trial:has(.ward-room) header{min-height:0;padding-right:0}
+  .ward-verse{max-width:48%;font-size:11px}.ward-verse span{display:none}
+  .ward-caption{min-height:2.8em}.ward-texture{font-size:10px}
+  .ward-cabinet{width:min(100%,110cqh)}
+}
+
+.ward-doll.is-over .ward-look {filter:drop-shadow(0 0 5px #ffe5a2)}
+.ward-zone:focus-visible {border:2px solid #ffe8ad;border-radius:36%;background:transparent}
+@media(prefers-reduced-motion:reduce){.ward-room *, .ward-drag{scroll-behavior:auto}}
