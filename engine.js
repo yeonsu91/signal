@@ -609,7 +609,7 @@ function openTestMenu() {
 
   function chooseTestMission() {
     modal('<section class="pause-menu"><h2>미니게임 선택</h2><p>테스트 진행은 이 창에서만 유지됩니다.</p><div class="actions">' +
-      poems.map((poem, n) => btn("testMission" + n, poem.sense + " · " + titles[n])).join("") +
+      poems.map((poem, n) => btn("testMission" + n, poem.sense + " · " + titles[n], "", missionVerbs[n][1])).join("") +
       btn("cancel", "닫기") + "</div></section>");
     $("#cancel").onclick = closeModal;
     poems.forEach((_, n) => {
@@ -878,7 +878,7 @@ function toolsUI() {
           btn("mute", sound ? "소리 끄기" : "소리 켜기") +
           btn("movieMode", stillMode ? "영상으로 보기" : "정지 화면으로 보기") +
           btn("skipAct", "현재 동작 건너뛰기") +
-          (testingMission ? btn("testMenu", "미니게임 선택") : "") +
+          (testingMission ? btn("testMenu", "미니게임 선택", "", "book") : "") +
           btn("home", testingMission ? "테스트를 마치고 표지로" : "저장하고 표지로") +
           "</div></section>",
       );
