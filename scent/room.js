@@ -123,9 +123,39 @@ for(const panel of aperture.children){
   }else snapWindow(opening+(e.key==='ArrowRight'?1:-1)*sign*.5);
  };
 }
-for(const curtain of document.querySelectorAll('.cloth')){
- drag(curtain,e=>({x:e.clientX}),(e,g)=>{curtain.style.transformOrigin='50% 0';curtain.style.transform='skewX('+clamp((e.clientX-g.x)/room.clientWidth*100,-8,8)+'deg)'},()=>{
- const start=curtain.style.transform||'none';curtain.style.transform='';curtain.animate([{transform:start},{transform:'skewX(0deg)'}],{duration:420,easing:'ease-out'});rustle(1000,.18,.025);
+for (const curtain of document.querySelectorAll('.cloth')) {
+ const direction = curtain.classList.contains('left') ? 1 : -1;
+ let closed = false;
+ function settle(next) {
+  closed = next;
+  curtain.classList.remove('pulling');
+  curtain.style.setProperty('--draw', closed ? 1 : 0);
+  curtain.setAttribute('aria-expanded', String(!closed));
+  curtain.title = closed ? '커튼 열기 · 바깥쪽으로 밀기' : '커튼 닫기 · 안쪽으로 당기기';
+ }
+ settle(false);
+ drag(curtain, e => {
+  curtain.dataset.dragged = 'no';
+  curtain.classList.add('pulling');
+  return { x: e.clientX, travel: room.clientWidth * .457 };
+ }, (e, g) => {
+  const change = direction * (e.clientX - g.x) / g.travel;
+  curtain.style.setProperty('--draw', clamp(Number(closed) + change, 0, 1));
+ }, (e, g, cancel) => {
+  const distance = direction * (e.clientX - g.x);
+  curtain.dataset.dragged = cancel || Math.abs(distance) >= 5 ? 'yes' : 'no';
+  if (cancel || Math.abs(distance) < 5) {
+   settle(closed);
+   return;
+  }
+  settle(distance > 0);
+  rustle(1000,.18,.025);
+ });
+ curtain.addEventListener('click', e => {
+  // A drag also ends in a click. Only toggle for keyboard or stationary presses.
+  if (e.detail && curtain.dataset.dragged === 'yes') return;
+  settle(!closed);
+  rustle(1000,.18,.025);
  });
 }
 for(let i=0;i<7;i++){const bit=document.createElement('i');bit.style.left=(4+i*12)+'%';bit.style.top=(8+(i*23)%60)+'%';bit.style.animationDelay=(-i*.76)+'s';$('#wind').append(bit)}

@@ -9,3 +9,12 @@
 #advice{display:flex;gap:.65em;align-items:center;justify-content:center;background:url(../art/ui/dialogue-paper.svg) center/100% 100% no-repeat;color:#49312f;min-height:3.4cqw;max-width:62%;padding:.5em 1.5em;font-size:1.15cqw}#advice b{white-space:nowrap;color:#743a49}#more{border:1px solid #a6816a;background:#f3e6d2;color:#583a39;font:inherit;white-space:nowrap}
 .marked:after{content:"";position:absolute;inset:3% 12%;border:.22cqw solid #c48845;box-shadow:0 0 0 .12cqw #fff1c5b3;border-radius:50%;pointer-events:none}#opening.marked:after{inset:20% 39%}.wheel b.marked:after{inset:-45%}
 .mist{position:absolute;pointer-events:none;left:40%;top:74%;width:1px;height:1px}.mist i{position:absolute;width:1.5cqw;height:.75cqw;border-radius:50%;background:radial-gradient(ellipse,#ffe9d8b0,transparent 75%);opacity:0}
+
+/* Keep the gathered edge at the player's hand as the silk unfolds behind it. */
+.cloth{width:calc(5% + 45.7% * var(--draw,0));transition:width .32s ease-out;overflow:hidden}
+.cloth.pulling{transition:none;cursor:grabbing}
+.cloth::before{content:"";position:absolute;inset:0;background:url(curtain-left.webp) left top / 4.4cqw 460% repeat-x;opacity:var(--draw,0);pointer-events:none}
+.cloth.right::before{background-image:url(curtain-right.webp)}
+.cloth img{position:absolute;top:0;right:0;width:5cqw;pointer-events:none}
+.cloth.right img{left:0;right:auto}
+@media(prefers-reduced-motion:reduce){.cloth{transition:none}}
