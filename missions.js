@@ -6,16 +6,6 @@ const titles = [
   "중양절의 한 잔",
   "봄날의 옷장",
 ];
-const flowers = [
-  "해당화",
-  "작약",
-  "장미",
-  "복숭아꽃",
-  "오얏꽃",
-  "매화",
-  "연꽃",
-  "국화",
-];
 function item(i) {
   return '<img class="item" alt="" src="' + art("item" + i) + '">';
 }
@@ -612,190 +602,24 @@ function rhythm(w) {
 }
 
 function perfume(w) {
-  let selected = trial.blend?.flower ?? -1,
-    season = trial.blend?.season ?? -1,
-    mixed = false;
-  const strengths = ["진함", "은은함", "거의 사라짐"],
-    seasons = ["봄", "여름", "가을", "겨울"];
-  w.innerHTML =
-    '<div class="apothecary"><div class="flowers">' +
-    flowers
-      .map(
-        (f, i) =>
-          '<button draggable="true" data-f="' +
-          i +
-          '">' +
-          item(i) +
-          f +
-          "</button>",
-      )
-      .join("") +
-    '</div><div class="bottle" id="bottle">' +
-    item(15) +
-    '<span id="flower"></span><b id="mixname">빈 향병</b></div><div class="recipe"><label>향의 농도 <b id="density">은은함</b><input id="strength" type="range" min="0" max="2" value="1"></label><b>계절</b><div class="rows">' +
-    seasons
-      .map(
-        (s, i) =>
-          '<button data-season="' +
-          i +
-          '">' +
-          iconImage(["spring", "summer", "autumn", "winter"][i]) +
-          s +
-          "</button>",
-      )
-      .join("") +
-    "</div>" +
-    btn("mix", "배합하기") +
-    btn("spray", "연못에 분사", "primary") +
-    "</div></div>";
-  function update() {
-    mixed = false;
-    $("#spray").disabled = true;
-    $("#bottle").draggable = false;
-    $("#flower").innerHTML = selected >= 0 ? item(selected) : "";
-    $("#mixname").textContent = selected >= 0 ? flowers[selected] : "빈 향병";
-    $("#density").textContent = strengths[+$("#strength").value];
-    trial.blend = { flower: selected, season, strength: +$("#strength").value };
-    trial.recipe = [
-      flowers[selected] || "꽃 미선택",
-      strengths[trial.blend.strength],
-      seasons[season] || "계절 미선택",
-    ].join(" · ");
-    w.style.setProperty("--mist", (3 - trial.blend.strength) * 0.12);
-    $("#bottle").style.opacity = 1 - 0.12 * +$("#strength").value;
-    w.querySelectorAll("[data-f]").forEach((b) =>
-      b.classList.toggle("chosen", +b.dataset.f === selected),
-    );
-    w.querySelectorAll("[data-season]").forEach((b) =>
-      b.classList.toggle("chosen", +b.dataset.season === season),
-    );
-    w.style.setProperty(
-      "--wash",
-      ["#daada3", "#c5d5a3", "#d9a464", "#b6d8de"][season] || "#f0dabc",
-    );
+  const scene = document.createElement("iframe");
+  scene.id = "scentRoom";
+  scene.title = "향기가 머문 자리";
+  scene.src = "scent/index.html";
+  const owner = trial;
+  const notifySound = () => scene.contentWindow?.postMessage({type:"scent-sound",enabled:sound}, location.protocol === "file:" ? "*" : location.origin);
+  function receive(event) {
+    if (trial !== owner || event.source !== scene.contentWindow) return;
+    if (event.data === "scent-ready") notifySound();
+    if (event.data === "scent-complete" && owner.phase === "play") win(trialResultText[2]);
   }
-  function select(i) {
-    selected = i;
-    update();
-    tone(520, 0.12);
-  }
-  w.querySelectorAll("[data-f]").forEach((b, i) => {
-    b.onclick = () => select(i);
-    b.ondragstart = (e) => e.dataTransfer.setData("text/plain", String(i));
-  });
-  $("#bottle").ondragover = (e) => e.preventDefault();
-  $("#bottle").ondrop = (e) => {
-    e.preventDefault();
-    let n = Number(e.dataTransfer.getData("text/plain"));
-    if (Number.isInteger(n) && n >= 0 && n < 8) select(n);
-  };
-  let shakeX = null;
-  $("#bottle").onpointerdown = (e) => {
-    shakeX = e.clientX;
-  };
-  $("#bottle").onpointermove = (e) => {
-    if (e.buttons && shakeX !== null && Math.abs(e.clientX - shakeX) > 20) {
-      shakeX = null;
-      $("#mix").click();
-    }
-  };
-  $("#bottle").onpointerup = () => {
-    shakeX = null;
-  };
-  $("#strength").oninput = update;
-  w.querySelectorAll("[data-season]").forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        season = i;
-        update();
-      }),
-  );
-  $("#mix").onclick = () => {
-    if (selected < 0 || season < 0) {
-      say("꽃과 계절을 골라 주세요.");
-      return;
-    }
-    mixed = true;
-    $("#flower").animate(
-      [
-        { transform: "rotate(0) scale(1)" },
-        { transform: "rotate(240deg) scale(.65)" },
-        { transform: "rotate(360deg) scale(1)" },
-      ],
-      600,
-    );
-    $("#spray").disabled = false;
-    $("#bottle").draggable = true;
-    $("#bottle").ondragstart = (ev) =>
-      ev.dataTransfer.setData("text/plain", "bottle");
-    $("#spray").ondragover = (ev) => ev.preventDefault();
-    $("#spray").ondrop = (ev) => {
-      ev.preventDefault();
-      if (ev.dataTransfer.getData("text/plain") === "bottle")
-        $("#spray").click();
-    };
-
-    $("#bottle").animate(
-      [
-        { transform: "rotate(0)" },
-        { transform: "rotate(8deg)" },
-        { transform: "rotate(-8deg)" },
-        { transform: "rotate(0)" },
-      ],
-      450,
-    );
-    say(
-      [
-        flowers[selected],
-        strengths[$("#strength").value],
-        seasons[season],
-      ].join(" · "),
-    );
-  };
-  $("#spray").onclick = () => {
-    if (!mixed) return;
-    $("#bottle").animate(
-      [
-        { filter: "drop-shadow(0 0 6px #aa7890)" },
-        { filter: "drop-shadow(0 0 35px #e9bbd0)" },
-        { filter: "none" },
-      ],
-      800,
-    );
-    releaseMist(w, 3 - Number($("#strength").value));
-    if (selected !== 6)
-      failTrial("다른 꽃향기", "이청조 │ 그날 맡은 건 이 꽃이 아니었어.");
-    else if (+$("#strength").value !== 2)
-      failTrial("다른 농도", "이청조 │ 그렇게 진했으면 아직도 남아 있겠지?");
-    else if (season !== 2)
-      failTrial(
-        "다른 계절",
-        "이청조 │ 아름답긴 한데, 그날은 이런 계절이 아니었어.",
-      );
-    else {
-      w.querySelector(".apothecary").outerHTML =
-        '<div class="pondReveal" aria-label="가을 연못에 홀로 떠 있는 작은 배"></div>';
-      win(trialResultText[2]);
-    }
-  };
-  $("#strength").value = trial.blend?.strength ?? 1;
-  update();
-  say("꽃을 향병에 끌어 넣거나 눌러 담으세요.");
+  window.addEventListener("message", receive);
+  owner.onPause = paused => { if (!paused) notifySound(); };
+  cleanup = () => window.removeEventListener("message", receive);
+  w.replaceChildren(scene);
+  say("");
 }
 
-function releaseMist(w, strength) {
-  const field = document.createElement("div");
-  field.className = "fragrance";
-  w.append(field);
-  for (let i = 0; i < strength * 9; i++) {
-    const n = document.createElement("i");
-    n.style.setProperty("--x", Math.sin(i * 2.4) * 50 + "px");
-    n.style.setProperty("--y", Math.cos(i * 1.4) * 45 + "px");
-    n.style.animationDelay = (i % 7) * 0.045 + "s";
-    field.append(n);
-  }
-  setTimeout(() => field.remove(), 1400);
-}
 const cupNames = ["청자잔", "양각 청자잔", "두 귀 청동잔", "무늬 금잔"];
 const tasteFamilies = [
   ["celadon", "carved-celadon", "bronze", "gold"],

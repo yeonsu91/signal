@@ -48,7 +48,11 @@
     <script src="wardrobe.js"></script>
     <script src="trials.js"></script>
     <script>
-      if (wardrobePreview || poemPreview || endingPreview) {
+      if (location.hash === "#scent-review" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+        testingMission = true;
+        state = {name:"제자",memory:0,collected:[0,1],pos:events.findIndex(e=>e.type==="mission" && e.n===2)};
+        render();
+      } else if (wardrobePreview || poemPreview || endingPreview) {
         state = {name:"제자",memory:0,collected:[0,1,2,3],pos:events.findIndex(e=>e.type==="mission" && e.n===4)};
         if (poemPreview || endingPreview) {
           state.records = {4:{kind:"wardrobe"}};

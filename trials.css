@@ -780,3 +780,12 @@
   .trial .merge .drop-kit {gap:1em;padding:1.4em .75em}
   .trial[data-n="3"]:has(:is(.merge,.gardenService)) #status:not(:empty) {position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:4;padding:.48em 1.3em;border:3px double #c6a66f;border-radius:2em;background:#493c31;color:#fff2d8;font:600 clamp(14px,1.2vw,19px)/1.4 var(--font-reading);pointer-events:none}
 }
+
+/* The live header stays available above the perfume study and both close-ups. */
+.trial[data-n="2"]:has(#scentRoom){padding:0;gap:0;background:#241c19}
+.trial[data-n="2"]:has(#scentRoom) header{flex:none;min-height:7%;padding:.3em 2%;background:#392a25;color:#fff2d6}
+.trial[data-n="2"]:has(#scentRoom) .trial-heading small{color:#e4cdaa}
+.trial[data-n="2"]:has(#scentRoom) .trialNav{margin-right:0}
+.trial[data-n="2"]:has(#scentRoom) #status{display:none}
+.trial #work:has(#scentRoom){display:block;min-height:0;padding:0;overflow:hidden}
+#scentRoom{position:absolute;inset:0;width:100%;height:100%;border:0}

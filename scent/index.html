@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>향기가 머문 자리 · 서재</title><link rel="stylesheet" href="../fonts.css"><link rel="stylesheet" href="room.css">
+<main id="room">
+<div id="seasons" aria-hidden="true"><img src="spring.webp" alt=""><img src="autumn.webp" alt=""><img src="winter.webp" alt=""></div>
+<div id="wind" aria-hidden="true"></div>
+<div id="opening"><button class="sash left" aria-label="왼쪽 창문" title="가로로 밀어 창문 열기"></button><button class="sash right" aria-label="오른쪽 창문" title="가로로 밀어 창문 열기"></button></div>
+<button class="cloth left" aria-label="왼쪽 커튼" title="커튼 잡아보기"><img src="curtain-left.webp" alt=""></button><button class="cloth right" aria-label="오른쪽 커튼" title="커튼 잡아보기"><img src="curtain-right.webp" alt=""></button>
+<button id="dial" aria-label="사계절 회전판" title="잡고 돌려 계절 바꾸기"><span class="wheel"><b>春</b><b>夏</b><b>秋</b><b>冬</b></span><img class="pointer" src="pointer.webp" alt=""></button>
+
+<button id="openDesk" aria-label="조향 작업대 가까이 보기" title="작업대 가까이 보기"></button>
+<button id="openMats" aria-label="자리 가까이 보기" title="자리 가까이 보기"></button>
+<footer><aside><b>紅藕香殘玉簟秋</b><span id="symbols"></span></aside><div id="advice" hidden><b>이청조</b> <span id="line"></span> <button id="more">추가 힌트</button></div><span id="message" aria-live="polite"></span><button class="spray" disabled>향기 분사하기</button></footer>
+<section id="matView" hidden aria-label="자리 펼치기"><div class="bar"><strong>자리 펼치기</strong><button id="return">서재로 돌아가기</button></div><div id="rack"></div><div id="lay"><div id="spread"><img class="flat" alt=""><img class="roller" alt=""></div></div><div class="matHint"><span id="matHint" aria-live="polite"></span><button id="reroll" hidden>다시 말기</button></div></section>
+<iframe id="deskView" src="desk/index.html" title="조향 작업대" hidden></iframe>
+</main><script src="room.js"></script></html>

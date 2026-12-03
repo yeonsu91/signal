@@ -28,10 +28,10 @@ const trialInfo = [
     "chime",
   ],
   [
-    "90초 안에 시 속 향기를 완성해 보세요!",
+    "紅藕香殘玉簟秋<br>붉은 연꽃의 향기는 스러지고, 옥처럼 서늘한 대자리에 가을이 찾아온다.",
     {
       steps: [
-        "꽃을 누르거나 향병에 끌어 놓으세요. 농도와 계절을 고른 뒤 [배합하기]를 누르세요. 마지막으로 [연못에 분사]를 누르세요.",
+        "꽃을 절구에 담고 세 번 빻으세요. 물을 더하거나 되돌린 뒤 향병을 세 번 흔드세요. 자리·계절·창문을 원하는 순서로 조절하고 향기를 분사하세요.",
       ],
     },
     "PERFECT BLEND!",
@@ -89,7 +89,10 @@ function interruptTrial() {
     return;
   trialDialog("잠시 쉬어가기", "준비되면 같은 자리에서 이어가세요.");
 }
-window.addEventListener("blur", interruptTrial);
+window.addEventListener("blur", () => {
+  if (trial?.n !== 2) return interruptTrial();
+  setTimeout(() => { if (!document.hasFocus()) interruptTrial(); }, 0);
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) interruptTrial();
 });
@@ -241,8 +244,8 @@ const trialInstructions = [
   ],
   [
     "시 속의 향을 만들어요",
-    "꽃을 눌러 향병에 담으세요. 농도와 계절을 고른 뒤 [배합하기], [연못에 분사]를 차례로 누르세요.",
-    "90초 · 꽃은 클릭하거나 끌어 담기",
+    "향기를 만들고, 계절을 바꾸고, 자리를 펼쳐 이청조가 기억하는 어느 날의 풍경을 완성하세요. 창문으로 바람을 들인 다음 향기를 분사하세요.",
+    "꽃은 지고, 계절은 변했지만 그날의 감각은 아직 기억 속에 남아 있습니다.",
   ],
   [
     "같은 재료를 합쳐요",
@@ -346,7 +349,7 @@ function startTrial() {
 }
 function activateTrial() {
   const n = trial.n;
-  if (n === 0 || n === 2) startWaterClock(n === 0 ? 70 : 90);
+  if (n === 0) startWaterClock(70);
   if (n === 1) $("#play").click();
 }
 function startWaterClock(seconds) {

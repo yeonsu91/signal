@@ -1,0 +1,65 @@
+const $=s=>document.querySelector(s);
+const names=['해당화','작약','장미','복숭아꽃','오얏꽃','매화','연꽃','국화'];
+const strengths=['매우 짙은 향','짙은 향','은은한 향','희미하게 남은 잔향','거의 느껴지지 않는 향'];
+let flower=-1,grind=0,drops=0,shake=0;
+function paint(){
+ parent.postMessage({type:'scent-recipe',flower,grind,drops,shake},location.protocol==='file:'?'*':location.origin);
+ const extracted=grind>=3;
+ $('#hint').textContent=flower<0?'꽃 한 송이를 절구로 옮겨 보세요.':!extracted?'절굿공이를 잡고 좌우로 세 번 왕복하세요. ('+grind+'/3)':shake<3?'물을 한 방울씩 더하거나 향병을 좌우로 세 번 흔들어 보세요. ('+shake+'/3)':'향이 고루 섞였어요. 서재로 돌아갈 수 있어요.';
+ $('#density').textContent=extracted?names[flower]+' · '+strengths[drops]+' · '+drops+'방울':'';
+ $('#pestle').disabled=flower<0||extracted;$('#dropper').disabled=!extracted||drops>=4;$('#bottle').disabled=!extracted||shake>=3;$('#undo').disabled=drops===0;
+ $('#petals').hidden=flower<0||extracted;
+ if(flower>=0){$('#petals').src='flower-'+flower+'.webp';$('#petals').style.transform='scale('+ (1-.15*Math.min(grind,3))+')';}
+ Object.assign($('#liquid').style,{opacity:extracted?String(.76-.10*drops):'0',height:(18+drops*6)+'%'});
+}
+function petals(count,crushed=false){
+ const mortar=$('#mortar');
+ for(let i=0;i<count;i++){
+  const bit=document.createElement('i');
+  bit.className='petal';
+  bit.style.backgroundImage='url(flower-'+flower+'.webp)';
+  bit.style.left=(33+(i*13)%37)+'%';
+  bit.style.top=(12+(i*7)%13)+'%';
+  mortar.append(bit);
+  const spin=i*37;
+  bit.animate([{transform:'translateY(-2cqw) rotate('+spin+'deg)',opacity:0},{opacity:1,offset:.22},{transform:'translateY(0) rotate('+(spin+65)+'deg)',opacity:1}],{duration:420,delay:i*28,fill:'both'}).onfinish=()=>{if(!crushed)bit.remove()};
+ }
+}
+function touchSound(action){
+ parent.postMessage({type:'scent-touch',action},location.protocol==='file:'?'*':location.origin);
+}
+function choose(i){touchSound('flower');$('#mortar').querySelectorAll('.petal').forEach(n=>n.remove());flower=i;grind=drops=shake=0;paint();petals(6);}
+names.forEach((name,i)=>{
+ const b=document.createElement('button');b.className='flower';b.style.left=(3.5+i%4*10.3)+'%';b.style.top=(38+Math.floor(i/4)*23)+'%';b.setAttribute('aria-label',name);
+ b.innerHTML='<img src="plate.webp" alt=""><img class="bloom" src="flower-'+i+'.webp" alt=""><span>'+name+'</span>';$('#flowers').append(b);
+ let origin;
+ b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;origin=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId);b.classList.add('active')};
+ b.onpointermove=e=>{if(origin)b.children[1].style.transform='translate('+(e.clientX-origin[0])+'px,'+(e.clientY-origin[1])+'px)'};
+ function release(){origin=null;b.children[1].style.transform='';b.classList.remove('active')}
+ b.onpointerup=e=>{if(!origin)return;const r=$('#mortar').getBoundingClientRect();release();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)choose(i)};
+ b.onlostpointercapture=release;b.onclick=e=>{if(e.detail===0)choose(i)};
+});
+function reciprocate(el,isPestle){
+ let handle;
+ el.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;handle={start:e.clientX,far:false};el.setPointerCapture(e.pointerId)};
+ function end(){handle=null;el.style.transform=''}
+ el.onpointermove=e=>{
+  if(!handle)return;const dx=e.clientX-handle.start,threshold=$('main').clientWidth*.025;
+  if(isPestle){const target=$('#mortar').getBoundingClientRect(),self=el.offsetParent.getBoundingClientRect();el.style.transform='translate('+(target.left+target.width*.32-(self.left+el.offsetLeft)+Math.max(-threshold,Math.min(threshold,dx)))+'px,'+(target.top-(self.top+el.offsetTop)-target.height*.2)+'px) rotate(-20deg)';}
+  else el.style.transform='translateX('+Math.max(-threshold,Math.min(threshold,dx))+'px) rotate('+Math.max(-12,Math.min(12,dx/threshold*9))+'deg)';
+  if(!handle.far&&Math.abs(dx)>=threshold)handle.far=Math.sign(dx);
+  if(handle.far&&dx*handle.far<threshold*.16){handle.far=false;touchSound(isPestle?'grind':'shake');if(isPestle){grind++;if(grind<3)petals(4,true);else $('#mortar').querySelectorAll('.petal').forEach(n=>n.remove())}else shake++;if((isPestle?grind:shake)>=3)end();paint();}
+ };
+ el.onpointerup=end;el.onlostpointercapture=end;
+}
+reciprocate($('#pestle'),true);reciprocate($('#bottle'),false);
+$('#dropper').onclick=()=>{if(grind<3||drops>=4)return;drops++;shake=0;paint();touchSound('drop');$('#dropper').animate([{transform:'translateY(0)'},{transform:'translateY(-.6cqw)',offset:.45},{transform:'translateY(0)'}],320);$('#liquid').animate([{transform:'scaleY(.9)'},{transform:'scaleY(1.08)'},{transform:'scaleY(1)'}],370);const drop=$('#drop');drop.hidden=false;drop.getAnimations().forEach(a=>a.cancel());drop.animate([{transform:'translateY(-1.5cqw)',opacity:1},{transform:'translateY(1cqw)',opacity:0}],320).onfinish=()=>drop.hidden=true};
+$('#undo').onclick=()=>{if(drops){drops--;shake=0;paint()}};
+$('#back').onclick=()=>{if(parent!==window)parent.postMessage('scent-desk-close',location.protocol==='file:'?'*':location.origin);else location.href='../index.html'};
+paint();
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.type!=='scent-mark')return;
+ document.querySelectorAll('.marked').forEach(el=>el.classList.remove('marked'));
+ const target={flower:$('.flower:nth-child(7)'),dropper:$('#dropper'),undo:$('#undo')}[e.data.target];
+ target?.classList.add('marked');
+});
