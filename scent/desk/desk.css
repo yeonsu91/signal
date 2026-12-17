@@ -2,3 +2,5 @@
 
 .petal{position:absolute;width:9%;height:8%;background-size:260%;background-position:48% 48%;border-radius:65% 15% 65% 24%;pointer-events:none}
 .marked:after{content:"";position:absolute;inset:-8%;border:.22cqw solid #c48845;box-shadow:0 0 0 .12cqw #fff1c5b3;border-radius:50%;pointer-events:none}#undo{position:relative}
+
+footer{inset:9% 2% auto;height:auto;min-height:10%;border:1px solid #ad8b5e;border-radius:.5cqw;gap:1cqw}footer #hint{font-size:1.65cqw;line-height:1.35;margin:.35em 0}footer small{display:none}

@@ -5,9 +5,20 @@ let flower=-1,grind=0,drops=0,shake=0;
 function paint(){
  parent.postMessage({type:'scent-recipe',flower,grind,drops,shake},location.protocol==='file:'?'*':location.origin);
  const extracted=grind>=3;
- $('#hint').textContent=flower<0?'꽃 한 송이를 절구로 옮겨 보세요.':!extracted?'절굿공이를 잡고 좌우로 세 번 왕복하세요. ('+grind+'/3)':shake<3?'물을 한 방울씩 더하거나 향병을 좌우로 세 번 흔들어 보세요. ('+shake+'/3)':'향이 고루 섞였어요. 서재로 돌아갈 수 있어요.';
+ let hint='물 위에 피는 꽃 한 송이를 골라 절구에 끌어 놓으세요.';
+ let tool=null;
+ if(flower>=0 && flower!==6){hint='물 위에 피는 붉은 연꽃을 찾아 절구에 다시 담아 보세요.';tool=$('.flower:nth-child(7)')}
+ else if(flower===6){
+  if(!extracted){hint='절굿공이를 잡고 좌우로 세 번 왕복해 꽃을 빻으세요. ('+grind+'/3)';tool=$('#pestle')}
+  else if(drops<3){hint='희미한 잔향이 되도록 스포이트로 물 세 방울을 넣으세요. ('+drops+'/3)';tool=$('#dropper')}
+  else if(drops>3){hint='향이 너무 옅어요. 되돌리기를 눌러 물 한 방울을 덜어내세요.';tool=$('#undo')}
+  else{hint='향병을 잡고 좌우로 세 번 왕복해 섞으세요. ('+shake+'/3)';tool=$('#bottle')}
+ }
+ $('#hint').textContent=hint;
+ document.querySelector('.marked')?.classList.remove('marked');
+ tool?.classList.add('marked');
  $('#density').textContent=extracted?names[flower]+' · '+strengths[drops]+' · '+drops+'방울':'';
- $('#pestle').disabled=flower<0||extracted;$('#dropper').disabled=!extracted||drops>=4;$('#bottle').disabled=!extracted||shake>=3;$('#undo').disabled=drops===0;
+ $('#pestle').disabled=flower!==6||extracted;$('#dropper').disabled=!extracted||drops>=4;$('#bottle').disabled=!extracted||drops!==3||shake>=3;$('#undo').disabled=drops===0;
  $('#petals').hidden=flower<0||extracted;
  if(flower>=0){$('#petals').src='flower-'+flower+'.webp';$('#petals').style.transform='scale('+ (1-.15*Math.min(grind,3))+')';}
  Object.assign($('#liquid').style,{opacity:extracted?String(.76-.10*drops):'0',height:(18+drops*6)+'%'});
@@ -57,9 +68,3 @@ $('#dropper').onclick=()=>{if(grind<3||drops>=4)return;drops++;shake=0;paint();t
 $('#undo').onclick=()=>{if(drops){drops--;shake=0;paint()}};
 $('#back').onclick=()=>{if(parent!==window)parent.postMessage('scent-desk-close',location.protocol==='file:'?'*':location.origin);else location.href='../index.html'};
 paint();
-window.addEventListener('message',e=>{
- if(e.source!==parent||e.data?.type!=='scent-mark')return;
- document.querySelectorAll('.marked').forEach(el=>el.classList.remove('marked'));
- const target={flower:$('.flower:nth-child(7)'),dropper:$('#dropper'),undo:$('#undo')}[e.data.target];
- target?.classList.add('marked');
-});
