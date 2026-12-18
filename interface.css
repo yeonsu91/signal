@@ -402,3 +402,34 @@
   .cover .actions {flex-direction:column;align-items:center;gap:.35em;margin-top:.5em}
   .cover #resume {font-size:clamp(13px,1.05cqw,18px);padding:.35em 1.2em}
 }
+
+/* The introductory leaf shares the poem scroll and the cover's brocade button. */
+#overlay:has(.opening-note) {
+  width:min(810px,92vw); padding:clamp(32px,4.2vh,56px) clamp(32px,4vw,64px);
+  border-image:url(art/ui/poem-scroll-open.png) 78 114 fill / 24px 32px / 0 stretch;
+}
+#modal > .opening-note {
+  text-align:center; margin:0; color:#493531; word-break:keep-all;
+  font:500 clamp(16px,1.26vw,20px)/1.78 var(--font-reading);
+  animation:reveal .28s ease-out;
+}
+.opening-note h2 {
+  margin:0 0 .82em; color:#54313a; font:650 clamp(24px,2vw,32px)/1.35 var(--font-title);
+  display:flex; align-items:center; justify-content:center; gap:.65em;
+}
+.opening-note h2::before,.opening-note h2::after {
+  content:""; width:1.2em; height:1.2em; flex:none;
+  background:url(art/ui/spring.png) center/contain no-repeat;
+}
+.opening-note h2::after {transform:scaleX(-1)}
+.opening-note p {margin:.68em 0}
+.opening-note .invitation {color:#753f41;font-weight:650}
+.screen-guide {margin:1.35em auto 1.05em; padding-top:1em; border-top:1px solid #ba97628c; font:500 .94em/1.6 var(--font-ui)}
+.screen-guide kbd {display:inline-block;min-width:1.7em;line-height:1.45;font-family:Georgia,serif;font-weight:bold;border:1px solid #997144;border-radius:4px;box-shadow:0 2px #ae8b56;color:#663840;background:#fff6df}
+.screen-guide small {display:block; margin-top:.38em; font-size:.88em; color:#695249}
+.opening-note #accept-note {
+  --surface:url(art/ui/cover-invitation.png); width:184px; aspect-ratio:300/72;
+  padding:0; color:#fff4dc; font:650 20px/1.2 var(--font-title);letter-spacing:.15em;
+}
+.opening-note #accept-note::before {display:none}
+.opening-note #accept-note:hover {filter:brightness(1.12)}

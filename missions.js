@@ -622,6 +622,15 @@ function rhythm(w) {
 function perfume(w) {
   const scene = document.createElement("iframe");
   scene.id = "scentRoom";
+  // Keyboard events stay inside the focused room or workbench document.
+  scene.addEventListener("load", () => {
+    const room = scene.contentDocument;
+    room?.addEventListener("keydown", fullscreenKey);
+    const desk = room?.getElementById("deskView");
+    const bindDesk = () => desk?.contentDocument?.addEventListener("keydown", fullscreenKey);
+    desk?.addEventListener("load", bindDesk);
+    bindDesk();
+  });
   scene.title = isXin()?"등불 사이로":"향기가 머문 자리";
   scene.src = "scent/index.html"+(isXin()?"?xin":isLu()?"?lu":isQin()?"?qin":isSu()?"?su":"");
   const owner = trial;

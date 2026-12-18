@@ -565,6 +565,20 @@ function cover() {
   $("#new").onclick = () => {
     audioClock();
     modal(
+      '<section class="opening-note" aria-labelledby="note-title">' +
+      '<h2 id="note-title">시인의 세계로 들어가기 전에</h2>' +
+      '<p>『詩:그널』은 송대 시인 다섯 명의 생애와 작품을 바탕으로 만들었습니다.</p>' +
+      '<p>작품의 원문과 문학적 의미를 중심으로, 이야기 속 일부 대화와 사건,<br>인물 관계와 감각 체험은 학습과 몰입을 위해 창작하거나 재구성했습니다.</p>' +
+      '<p class="invitation">시대와 공간을 넘어, 시인이 남긴 감각과 마음을 직접 경험해 보세요.</p>' +
+      '<div class="screen-guide"><kbd>F</kbd> 키로 전체화면을 켜고 끌 수 있습니다.' +
+      '<small>청각 게임의 카운트다운과 연주 중에는 F가 연주 키로 쓰입니다.</small></div>' +
+      btn("accept-note", "확인", "primary", "seal") + '</section>'
+    );
+    $("#accept-note").onclick = askName;
+    $("#accept-note").focus({preventScroll:true});
+  };
+  function askName() {
+    modal(
       '<h2>스승님이 뭐라고 부르면 좋을까요?</h2><form id="nform"><label for="pname">제자의 이름</label><input id="pname" required maxlength="16" autocomplete="off" placeholder="이름 입력"><div class="actions"><button class="primary illustrated sign-name">이야기 시작</button>' +
         btn("cancel", "닫기") +
         "</div></form>",
@@ -585,7 +599,7 @@ function cover() {
       tone();
       render();
     };
-  };
+  }
   if (saved)
     $("#resume").onclick = () => {
       audioClock();
@@ -1287,6 +1301,26 @@ function teacherScene(c) {
     if (preview !== active) pick(active);
   };
 }
+async function fullscreenKey(e) {
+  if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey ||
+      (e.code !== "KeyF" && e.key?.toLowerCase() !== "f") ||
+      e.target.isContentEditable || e.target.closest?.("input,textarea,select") ||
+      (trial?.n === 1 && ["count","play"].includes(trial.phase))) return;
+  e.preventDefault();
+  try {
+    const root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement)
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else
+      await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  } catch {
+    const message = "이 브라우저에서는 전체화면을 전환할 수 없어요.";
+    const hint = overlay.open && overlay.querySelector(".screen-guide small");
+    if (hint) hint.textContent = message;
+    else toast(message);
+  }
+}
+document.addEventListener("keydown", fullscreenKey);
 document.addEventListener("keydown", (e) => {
   if (
     e.defaultPrevented ||
