@@ -103,7 +103,13 @@ const poemPreview = location.hash === "#ci-preview";
 const endingPreview = location.hash === "#ending-review" &&
   (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
 let testingMission = false;
-const saveKey = wardrobePreview ? "poetry-signal-wardrobe-preview" : "poetry-signal-li-v5.1";
+// A direct local play link keeps the ordinary campaign save intact.
+const directQin = new URLSearchParams(location.search).get("mentor")==="qin" &&
+  ["127.0.0.1","localhost","[::1]"].includes(location.hostname);
+const directLu = new URLSearchParams(location.search).get("mentor")==="lu" && ["127.0.0.1","localhost","[::1]"].includes(location.hostname);
+const directXin=new URLSearchParams(location.search).get("mentor")==="xin" && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+const newRoute=directXin?"xin":directLu?"lu":directQin?"qin":"li";
+const saveKey = directXin?"poetry-signal-xin-local":directLu?"poetry-signal-lu-local":directQin ? "poetry-signal-qin-local" : wardrobePreview ? "poetry-signal-wardrobe-preview" : "poetry-signal-li-v5.1";
 const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -116,6 +122,8 @@ function loadGame() {
   try {
     const s = JSON.parse(localStorage.getItem(saveKey));
     if (s && Number.isInteger(s.pos)) {
+      restoreSuPosition(s);
+      restoreQinPosition(s);
       // Original saves included the outer-piece screen at 210. Version 2
       // also omitted the centre piece, putting its return notice at 211.
       if (s.eventVersion == null && s.pos > 210) s.pos--;
@@ -169,7 +177,7 @@ function loadGame() {
       typeof s.name === "string" &&
       s.name.trim() &&
       Number.isInteger(s.pos) &&
-      events[s.pos] &&
+      (s.route==="xin"?xinEvents:s.route==="lu"?luEvents:s.route === "qin" ? qinEvents : s.route === "su" ? suEvents : liEvents)[s.pos] &&
       Array.isArray(s.collected) &&
       Number.isInteger(s.memory) &&
       s.memory >= 0 &&
@@ -197,7 +205,7 @@ function save() {
     state.media = { key: activeBg, at: 0, ended: true };
   }
   try {
-    localStorage.setItem(saveKey, JSON.stringify({ ...state, eventVersion: 8 }));
+    localStorage.setItem(saveKey, JSON.stringify({ ...state, eventVersion: 8, qinRevision:state.route==="qin"?4:undefined, suRevision:state.route==="su"?2:undefined }));
   } catch {
     toast("이 브라우저에서 진행을 저장할 수 없어요.");
   }
@@ -233,7 +241,7 @@ function tone(f = 520, len = 0.17, at, vol = 0.06, shape = "sine", end = f) {
   o.stop(start + len + 0.02);
 }
 function art(k) {
-  return "art/" + k + ".webp";
+  return "art/" + k + ".png";
 }
 function prepareSceneImage(url) {
   const image = new Image();
@@ -252,10 +260,15 @@ function prepareSceneImage(url) {
 // Decode the upcoming picture while the current action or dialogue is on screen.
 let upcomingEndingImage = null;
 function prepareEndingImage(event) {
-  if (!event?.shot || event.shot === activeBg) return null;
-  const suffix = films.has(event.shot) ? (stillMode ? "Hold" : "Start") : "";
-  const url = art(event.type === "end" ? "ending-after-rain" : event.shot + suffix);
-  if (upcomingEndingImage?.url !== url) upcomingEndingImage = prepareSceneImage(url);
+  if(event?.qPose)prepareSceneImage(art(event.qPose));
+  const nextShot = event?.suArt || event?.shot;
+  if (!nextShot || nextShot === activeBg) return null;
+  const suffix = films.has(nextShot) ? (stillMode ? "Hold" : "Start") : "";
+  const url = art(event.type === "end" ? (isXin()?"xinRailSite":isLu()?"luPartSite":isQin() ? "qSite0" : isSu() ? "suEnd" : "ending-after-rain") : nextShot + suffix);
+  if (upcomingEndingImage?.url !== url) {
+    upcomingEndingImage = nextShot.startsWith("suPose")
+      ? prepareSuPose(nextShot) : prepareSceneImage(url);
+  }
   return upcomingEndingImage;
 }
 const films = new Set([
@@ -390,14 +403,23 @@ function setScene(bg, play = true) {
     film.removeAttribute("src");
     film.load();
   }
+  $("#stage").toggleAttribute("data-q-film",Object.hasOwn(qinClips,bg.replace(/Hold$/,"")));
+  $("#stage").style.setProperty("--qin-grade",qinGrade(bg));
+  $("#stage").style.setProperty("--qin-still",qinStillGrade(bg));
   const movie = films.has(bg);
   const poster = art(movie ? bg + "Start" : bg);
   const last = art(movie ? bg + "Hold" : bg);
   const backdrop = $("#backdrop");
-  backdrop.style.backgroundImage = 'url("' + poster + '")';
+  if (Object.hasOwn(qinClips,bg)) prepareSceneImage(last);
+  if (bg.startsWith("suPose")) {
+    showSuPose(backdrop,bg,upcomingEndingImage);
+  } else {
+    backdrop.querySelector(".su-place")?.remove();
+    backdrop.style.backgroundImage = 'url("' + poster + '")';
+  }
   const recollection = bg.startsWith("ci") || bg.startsWith("end");
   film.muted = !recollection || !sound;
-  const place = !recollection && !onCover && state ? events[state.pos].bg : "";
+  const place = bg.startsWith("xin") || bg.startsWith("q") || bg.startsWith("su") ? "" : !recollection && !onCover && state ? events[state.pos].bg : "";
   weather(
     place === "rain"
       ? "rain"
@@ -421,7 +443,7 @@ function setScene(bg, play = true) {
     };
   // Dusk starts in black. The later cuts start on their decoded poster.
   // Replace either with moving video only after the browser presents a frame.
-  if (bg === "ciReturn" || bg.startsWith("end")) {
+  if (bg === "ciReturn" || bg.startsWith("end") || xinFilms.has(bg) || luFilms.has(bg) || bg==="qEnvelope" || Object.hasOwn(qinClips,bg)) {
     if (bg === "ciReturn") $("#stage").dataset.waitForDusk = "";
     else film.dataset.waitForFrame = "";
     film.onloadeddata = () => {
@@ -451,7 +473,10 @@ function setScene(bg, play = true) {
   }
   film.onerror = settle;
   film.poster = poster;
+  // Reset for every scene so shared films and other teachers keep their own pace.
+  film.defaultPlaybackRate=xinFilms.has(bg)?(bg==="xinDropAct"?1.08:1.16):luFilms.has(bg)?(bg==="luCaneAct"?1.16:1.28):qinRates[bg]||1;
   film.src = "art/" + bg + ".mp4";
+  film.playbackRate=film.defaultPlaybackRate;
   film.hidden = false;
   if (bg === "ciDay") return;
   film.play().catch((error) => {
@@ -512,6 +537,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function cover() {
+  $("#camera").querySelectorAll(".qin-actor").forEach(el=>el.remove());
   stop();
   showQuest(null);
   $("#studyNotes").hidden = true;
@@ -523,13 +549,14 @@ function cover() {
   $("#camera").style.setProperty("--zoom", 1);
   soundscape(null);
   state = null;
+  selectPoet("li");
   testingMission = false;
   setScene("cover-mentors", false);
   weather("light");
   const saved = loadGame();
   view.innerHTML =
     '<section class="cover"><div class="word"><small>송나라 오감 시뮬레이션</small><h1 class="title">詩<i>:</i>그널</h1><div class="actions">' +
-    btn("new", "시작하기", "primary") +
+    btn("new", directXin?"신기질 편 시작하기":directLu?"육유 편 시작하기":directQin?"진관 편 시작하기":"시작하기", "primary") +
     (saved ? btn("resume", "이어가기") : "") +
     '</div></div><p class="credit"><span lang="en">made by</span> <b lang="zh-Hant">佳悠</b></p></section>';
   $(".cover .title").onclick = (event) => {
@@ -547,12 +574,13 @@ function cover() {
     $("#nform").onsubmit = (e) => {
       e.preventDefault();
       const name = $("#pname").value.trim();
+      selectPoet(newRoute);
       if (!name) {
         $("#pname").focus();
         return;
       }
       closeModal();
-      state = { name, pos: 0, memory: 0, collected: [], ending: false };
+      state = { name, route:newRoute, pos:newRoute!=="li"?events.findIndex(e=>e.id==="P03"):0, memory: 0, collected: [], ending: false };
       onCover = false;
       tone();
       render();
@@ -561,6 +589,7 @@ function cover() {
   if (saved)
     $("#resume").onclick = () => {
       audioClock();
+      selectPoet(saved.route);
       state = saved;
       resumeFrame = saved.media;
       onCover = false;
@@ -607,17 +636,20 @@ function openTestMenu() {
     }
   }
 
-  function chooseTestMission() {
-    modal('<section class="pause-menu"><h2>미니게임 선택</h2><p>테스트 진행은 이 창에서만 유지됩니다.</p><div class="actions">' +
-      poems.map((poem, n) => btn("testMission" + n, poem.sense + " · " + titles[n], "", missionVerbs[n][1])).join("") +
+  function chooseTestMission(su=isSu(),qin=isQin(),lu=isLu(),xin=isXin()) {
+    const labels=xin?xinNames:lu?luNames:qin?qinNames:su?suGameNames:liGameNames;
+    modal('<section class="pause-menu"><h2>미니게임 선택</h2>' + btn("switchTest",xin?"이청조 편으로":lu?"신기질 편으로":qin?"육유 편으로":su?"진관 편으로":"소식 편으로","","book") + '<p>테스트 진행은 이 창에서만 유지됩니다.</p><div class="actions">' +
+      poems.map((poem, n) => btn("testMission" + n, poem.sense + " · " + labels[n], "", missionVerbs[n][1])).join("") +
       btn("cancel", "닫기") + "</div></section>");
     $("#cancel").onclick = closeModal;
+    $("#switchTest").onclick=()=>chooseTestMission(!su&&!qin&&!lu&&!xin,su,qin,lu);
     poems.forEach((_, n) => {
       $("#testMission" + n).onclick = () => {
         closeModal();
+        selectPoet(xin?"xin":lu?"lu":qin?"qin":su?"su":"li");
         testingMission = true;
         state = {
-          name: "제자", pos: events.findIndex(event => event.type === "mission" && event.n === n),
+          route:isXin()?"xin":isLu()?"lu":isQin()?"qin":isSu()?"su":"li", name: "제자", pos: events.findIndex(event => event.type === "mission" && event.n === n),
           memory: 0, collected: poems.slice(0, n).map((_, i) => i),
         };
         autoRead = false;
@@ -661,6 +693,7 @@ function next() {
     return;
   const a = events[state.pos],
     b = events[nextPosition()];
+  
   if (a.type === "echoPiece" && !state.echoPlaced) return;
   const covered = [
     "teachers",
@@ -671,7 +704,7 @@ function next() {
     "echoPiece",
   ].includes(b.type);
   if (
-    (covered || actionOf(a) !== actionOf(b)) &&
+    (covered || ((isXin()||isLu()||isQin()) && b.sequence) || actionOf(a) !== actionOf(b) || ((a.suArt==="qBye"||a.suArt==="xinPartAct"||a.suArt==="luPartAct") && a.i===1)) &&
     !film.hidden &&
     !film.ended &&
     !film.error
@@ -741,6 +774,11 @@ function rail(e) {
 }
 function poemHTML(n) {
   let p = poems[n];
+  if(isXin()){
+    const ko=p.ko.split("\n");
+    return '<div class="poem-leaf"><h3>'+esc(p.title)+'</h3><div class="verse xin-lines" data-no="'+n+'">'+
+      p.zh.split("\n").map((line,i)=>'<p lang="zh-Hant">'+esc(line)+'</p><p lang="ko">'+esc(ko[i])+'</p>').join("")+'</div></div>';
+  }
   return (
     '<div class="poem-leaf"><h3>' +
     esc(p.title) +
@@ -872,7 +910,7 @@ function toolsUI() {
         '<section class="pause-menu"><h2>잠시 쉬어가기</h2><p>' +
           esc(state.name) +
           " · " +
-          places[events[state.pos].bg] +
+          (events[state.pos].place || places[events[state.pos].bg]) +
           '</p><div class="actions">' +
           btn("back", "게임으로", "primary") +
           btn("mute", sound ? "소리 끄기" : "소리 켜기") +
@@ -906,13 +944,23 @@ function toolsUI() {
         }
         stillMode = !stillMode;
         setScene(key);
-        if (["endGreeting", "endTeach", "endClose"].includes(key) && $("#next"))
+        if ((["endGreeting", "endTeach", "endClose"].includes(key) || (key==="suDusk" && events[state.pos].i===1)) && $("#next"))
           $("#next").disabled = !film.hidden && !film.ended;
         closeModal();
       };
       $("#skipAct").onclick = () => {
+        if (events[state.pos].sequence) { pendingPosition=state.pos; closeModal(); return; }
         if (activeBg === "ciDay") {
           if (poemPhase !== "black") leavePoem();
+          closeModal();
+          return;
+        }
+        if (xinFilms.has(activeBg)||luFilms.has(activeBg) || activeBg==="qEnvelope" || Object.hasOwn(qinClips,activeBg)) {
+          film.pause();
+          film.hidden=true;
+          delete film.dataset.waitForFrame;
+          $("#backdrop").style.backgroundImage='url("'+art(activeBg+"Hold")+'")';
+          save();
           closeModal();
           return;
         }
@@ -979,8 +1027,9 @@ function render() {
   toolsUI();
   const c = $("#content");
   const stage = $("#stage");
-  stage.dataset.beat = e.id + "-" + (e.i ?? e.type);
+  stage.dataset.beat = (e.suArt ? "SU-" : "") + e.id + "-" + (e.i ?? e.type);
   stage.dataset.shot = activeBg;
+  paintQinActor(e);
   frameScene(e);
   stage.classList.toggle(
     "silentShot",
@@ -988,6 +1037,8 @@ function render() {
   );
   stage.classList.toggle("final-chapter", !!e.shot);
   setReading(e);
+  if (e.sequence) return runSuSequence(c);
+  if ((e.shot==="xinDropAct"||e.shot==="luCaneAct" || e.shot==="suDrop" || e.shot==="qEnvelope") && !film.hidden) cleanup=suCorridorFade();
   if (e.type === "finalFilm") {
     if (["endExam", "endPaper", "endPen"].includes(e.shot)) cleanup = buildFinalExam(c, e.shot);
     pendingPosition = state.pos;
@@ -1068,6 +1119,30 @@ function render() {
       btn("other", "다른 스승 만나기") +
       btn("again", "다시 플레이하기", "primary") +
       "</div></div></section>";
+    if (isSu()) {
+      const copy = c.querySelector(".ending-copy");
+      copy.querySelector("small").textContent="詩:그널　·　소식 편";
+      copy.querySelector("h1").textContent="비가 와도 좋은 날";
+      copy.querySelector("p").innerHTML="날이 개면 만나자고 미뤄 둔 약속.<br>오늘은 먼저 묻는다.<br>“비 오는데, 같이 걸을래?”";
+    }
+    if (isXin()) {
+      const copy=c.querySelector(".ending-copy");
+      copy.querySelector("small").textContent="詩:그널　·　신기질 편";
+      copy.querySelector("h1").textContent="문득 돌아보니";
+      copy.querySelector("p").innerHTML="시험지에는 영웅의 이름을 썼다.<br>복도에 떨어진 건, 내가 그에게 건넨 수건이었다.<br>다음에 누군가 울면, 오늘처럼 곁에 있어 줘야지.";
+    }
+    if (isLu()) {
+      const copy=c.querySelector(".ending-copy");
+      copy.querySelector("small").textContent="詩:그널　·　육유 편";
+      copy.querySelector("h1").textContent="또 한 해";
+      copy.querySelector("p").innerHTML="어제는 ‘又’를 ‘또’라고 외웠다.<br>오늘은 그 한 글자 앞에서 한참을 멈췄다.<br>누군가는 그렇게 한 해를 더 기다렸다.";
+    }
+    if (isQin()) {
+      const copy=c.querySelector(".ending-copy");
+      copy.querySelector("small").textContent="詩:그널　·　진관 편";
+      copy.querySelector("h1").textContent="첫 줄";
+      copy.querySelector("p").innerHTML="꽃이 피었다.<br>이번엔 그 앞에 한 줄을 더 썼다.<br>“보고 싶어요.”";
+    }
     $("#again").onclick = cover;
     $("#other").onclick = () => {
       state.pos = events.findIndex((x) => x.type === "teachers");
@@ -1104,6 +1179,7 @@ function render() {
         btn("next", enter ? e.words : "확인", "quest-confirm", enter ? "door" : "next") + "</div>";
     } else c.innerHTML = extra + dialogue(e.who, e.words);
   }
+  if(e.suArt==="suMeet" && e.i===0 && !film.hidden && !film.ended) c.classList.add("su-arrival");
   if (e.shot === "endPaperHold") cleanup = buildFinalExam(c, e.shot);
   const upcoming = events[nextPosition()];
   if (upcoming?.type === "mission" && $("#next")) {
@@ -1113,8 +1189,8 @@ function render() {
   const b = $("#next");
   if (b) {
     if (e.shot === "endHallEnterHold") b.textContent = "휴대전화를 내린다";
-    if (e.shot === "endClose") b.textContent = "눈을 감는다";
-    if (["endClose", "endGreeting", "endTeach"].includes(e.shot) && !film.hidden && !film.ended) {
+    if (e.shot === "endClose" || e.closeEyes) b.textContent = "눈을 감는다";
+    if ((["endClose", "endGreeting", "endTeach"].includes(e.shot) || (e.shot==="suDusk" && e.i===1)) && !film.hidden && !film.ended) {
       b.disabled = true;
       const enable = () => { b.disabled = false; };
       film.addEventListener("ended", enable);
@@ -1143,13 +1219,14 @@ function teacherScene(c) {
       esc(name) + '</b></button>').join("") +
     '</div><div id="preview" class="mentor-folio" aria-live="polite">' +
     '<div class="greeting"><h3></h3><blockquote></blockquote></div>' +
-    '<aside class="affinity"><img alt="" src="art/ui/affinity.webp"><div><h3></h3><p></p></div></aside>' +
+    '<aside class="affinity"><img alt="" src="art/ui/affinity.png"><div><h3></h3><p></p></div></aside>' +
     '<div class="mentor-action"></div></div></section>';
   const buttons = Array.from(c.querySelectorAll("[data-t]"));
   const p = $("#preview");
   const action = p.querySelector(".mentor-action");
-  let selected = -1, preview = -1;
+  let selected = -1, preview = -1, entering=false;
   function pick(i, lock = false) {
+    if (entering || (!lock && selected>=0 && i!==selected)) return;
     if (lock) selected = i;
     preview = i;
     buttons.forEach((b, j) => {
@@ -1162,15 +1239,18 @@ function teacherScene(c) {
     p.querySelector(".affinity p").textContent = i < 0 ? "마음이 가는 스승을 고르세요." : teachers[i][2];
     action.replaceChildren();
     if (i < 0 || selected !== i) return;
-    if (i === 4) action.innerHTML = btn("enrol", "이청조의 제자 되기", "primary");
-    else action.textContent = "이번에 입문할 수 있는 스승은 이청조입니다.";
+    action.innerHTML = btn("enrol", teachers[i][0]+"의 제자 되기", "primary");
+
     if ($("#enrol"))
       $("#enrol").onclick = async () => {
         const version = renderVersion;
+        entering=true;
         $("#enrol").disabled = true;
-        if (study.url !== studyPoster()) study = prepareSceneImage(studyPoster());
+        const poster = i===3 ? art(stillMode?"xinTowerActHold":"xinTowerActStart") : i===2 ? art(stillMode?"luGateActHold":"luGateActStart") : i === 1 ? art(qinEvents.find(e=>e.id==="P03").suArt==="qMeet" ? (stillMode?"qMeetHold":"qMeetStart"):"qSite0") : i === 0 ? art(stillMode ? "suMeetHold" : "suMeetStart") : studyPoster();
+        if (study.url !== poster) study = prepareSceneImage(poster);
         await study.loaded;
         if (version !== renderVersion || onCover || overlay.open) {
+          entering=false;
           if (version === renderVersion && $("#enrol")) $("#enrol").disabled = false;
           return;
         }
@@ -1180,7 +1260,9 @@ function teacherScene(c) {
           () => {
             c.classList.remove("openingBook");
             if (version === renderVersion && !onCover) {
-              state.collected = [];
+              const route = i===3?"xin":i===2?"lu":i === 1 ? "qin" : i === 0 ? "su" : "li";
+              selectPoet(route);
+              state = {name:state.name, pos:state.pos, route, memory:0, collected:[]};
               state.ending = false;
               delete state.lastReturnNotice;
               next();

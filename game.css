@@ -789,7 +789,7 @@ button:hover {
   position: relative;
   width: 100%;
   aspect-ratio: 1.52;
-  background: url(art/garden.webp) center/cover;
+  background: url(art/garden.png) center/cover;
   border: 2px solid #a88a64;
   border-radius: 3px;
   cursor: crosshair;
@@ -847,7 +847,7 @@ button:hover {
   height: 100%;
   background:
     linear-gradient(#30283b99, #292438bf),
-    url(art/rain.webp) right/cover;
+    url(art/rain.png) right/cover;
   border: 3px double #bfa578;
 }
 .lane {
@@ -964,7 +964,7 @@ button:hover {
   border-radius: 3px 3px 22px 22px;
   background:
     linear-gradient(#faf0d9c9, #ebd6b7cf),
-    url(art/wine.webp) center/cover;
+    url(art/wine.png) center/cover;
   touch-action: none;
 }
 .merge aside > .item {
@@ -982,7 +982,7 @@ button:hover {
   gap: 1.2em;
   background:
     linear-gradient(#ffefd9b0, #f9e6c8a0),
-    url(art/wine.webp) center/cover;
+    url(art/wine.png) center/cover;
 }
 .service > .item {
   width: 8em;
@@ -1068,7 +1068,7 @@ button:hover {
   position: relative;
   overflow: hidden;
   height: 80%;
-  background: url(art/swing.webp) center/cover;
+  background: url(art/swing.png) center/cover;
   border: 3px double #baa179;
 }
 #swingpic {
@@ -1379,7 +1379,7 @@ button:hover {
 }
 
 .gardenPanel[data-side] {
-  background-image: url(art/garden.webp);
+  background-image: url(art/garden.png);
 }
 .botanical {
   position: absolute;
@@ -1539,7 +1539,7 @@ button:active {
 .pondReveal {
   position: absolute;
   inset: 0;
-  background: url(art/lotus.webp) center/cover;
+  background: url(art/lotus.png) center/cover;
   animation: reveal 0.65s ease-out;
 }
 .fragrance {
@@ -1583,7 +1583,7 @@ button:active {
 .runview .pathway {
   position: absolute;
   inset: 0;
-  background: url(art/guest.webp) 80% 61% / cover;
+  background: url(art/guest.png) 80% 61% / cover;
   transform: scale(var(--travel, 1));
   transform-origin: 82% 62%;
 }
@@ -1624,12 +1624,12 @@ button:active {
 .workspace[data-tactile="done"] .service {
   background:
     linear-gradient(0deg, #27202c66, #f9e6c822),
-    url(art/guest.webp) 95% 30%/165%;
+    url(art/guest.png) 95% 30%/165%;
   color: #fff7db;
   text-shadow: 0 1px 5px #392b37;
 }
 .workspace[data-tactile="turn"] .swingview {
-  background-image: url(art/guest.webp);
+  background-image: url(art/guest.png);
   background-position: 94% 35%;
 }
 .workspace[data-tactile="turn"] #swingpic:after {
@@ -1639,7 +1639,7 @@ button:active {
   right: 20%;
   width: 4em;
   height: 4em;
-  background: url(art/item12.webp) center/contain no-repeat;
+  background: url(art/item12.png) center/contain no-repeat;
 }
 
 #stage.doorlight #weather:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff1b868,transparent 59%);animation:reveal .65s ease-out}
@@ -1704,7 +1704,7 @@ button:active {
 #poemFrame::before {
   content:"";position:absolute;inset:-2.3cqh -1.8cqh -1.6cqh;
   border:solid transparent;border-width:2.3cqh 1.8cqh 1.6cqh;
-  border-image:url(art/wardrobe/cabinet.webp) 119 135 260 135 stretch
+  border-image:url(art/wardrobe/cabinet.png) 119 135 260 135 stretch
 }
 .reedBlind,.reedRoll {position:absolute;inset:0 0 auto}
 .reedBlind {
@@ -1725,7 +1725,7 @@ button:active {
   font:600 clamp(15px,1.28cqw,21px)/1.35 var(--font-reading);color:#fff0cd;
   border:3px ridge #a27848;border-radius:4px;
   background:linear-gradient(110deg,#321e1ae6,#573525df 44%,#361e19f0),
-    url(art/wardrobe/cabinet.webp) 52% 88% / 238% 1900%;
+    url(art/wardrobe/cabinet.png) 52% 88% / 238% 1900%;
   box-shadow:inset 0 0 0 3px #352119,inset 0 0 0 4px #b38c54,0 4px 0 #442817,0 9px 12px #30201570;
   text-shadow:0 1px 2px #28140d;cursor:pointer
 }

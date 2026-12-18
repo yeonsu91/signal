@@ -116,10 +116,10 @@ const wardrobeScenes = {
     conflicts:{"jade-pin":"옥비녀는 멀리 보이는 산봉우리의 비유입니다."},
   },
   su: {
-    poet:"소식",title:"혜숭춘강만경",row:13,role:"봄 강가를 걷는 시인",body:"su",
+    poet:"소식",title:"혜숭춘강만경",row:13,role:"봄 강가를 걷는 소식",body:"su",
     excerpt:"春江水暖鴨先知 。",translation:"봄 강물 따뜻해진 줄은 오리가 먼저 안다네.",
     context:"따뜻해진 봄 강가를 가볍게 걸어갑니다.",supplement:"보조 단서 〈정풍파〉 · 竹杖芒鞋輕勝馬。 대나무 지팡이에 풀신을 신으니 말보다도 발걸음이 가볍다. 이 구절에서 강가를 걷는 풀신 차림을 가져왔습니다.",
-    example:{top:"hemp-coat",bottom:"rolled-hemp",feet:"straw-shoes",hair:"fujin",hand:"staff"},
+    example:{top:"su-bamboo",bottom:"su-hem",feet:"straw-shoes",hair:"fujin",hand:"staff"},
     required:{"straw-shoes":"〈정풍파〉의 「竹杖芒鞋輕勝馬」에서 芒鞋는 풀을 엮은 신입니다."},
     conflicts:{"fur-boots":"털 안감 방한신은 봄 강가의 가벼운 걸음과 맞지 않습니다."},
   },

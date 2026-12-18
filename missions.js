@@ -17,7 +17,8 @@ function say(s) {
   }
 }
 function differences(w) {
-  const spots = [
+  const river=isXin()||isLu(),details=isXin()?xinDetails:luDetails;
+  const spots = isXin()?xinSpots:isLu()?luSpots:isQin()?qinSpots:isSu()?suSpots:[
       [30, 26, "붉은 꽃의 수", "굵은 가지에 모여 핀 꽃송이들을 두 그림에서 하나씩 짚어 보렴."],
       [69, 16, "무성해진 잎", "하늘을 배경으로 난 잎들을 보렴. 잎 사이로 보이는 하늘도 함께 보면 좋겠구나."],
       [35, 85, "떨어진 꽃잎", "이번엔 돌길 옆 흙바닥을 보렴. 두 마당에 무엇이 놓여 있는지 살펴보겠니?"],
@@ -25,7 +26,7 @@ function differences(w) {
       [82, 28, "바람에 처진 가지", "가는 가지 하나를 눈으로 끝까지 따라가 보렴. 다른 그림에서도 같은 쪽으로 뻗어 있니?"],
     ],
     found = new Set();
-  const comparison = [
+  const comparison = river?spots.map(s=>s.slice(4)):isQin()?qinSpots.map(s=>s.slice(4)):isSu()?suComparison:[
     ["붉은 꽃이 많던 자리", "꽃이 줄어든 자리"],
     ["잎이 성기던 자리", "잎이 무성해진 자리"],
     ["꽃잎이 없던 땅", "꽃잎이 내려앉은 땅"],
@@ -37,7 +38,7 @@ function differences(w) {
     line.dataset.feedback = "mentor";
     const words = line === status ? esc(text) : text.split(/(?<=[.?!]) +/)
       .map(sentence => "<span>" + esc(sentence) + "</span>").join(" ");
-    line.innerHTML = '<img src="art/ui/li-dialogue.png" alt=""><div><small>이청조</small><strong>' +
+    line.innerHTML = (isXin()?'<img src="art/poet3.png" alt=""><div><small>신기질</small><strong>':isLu()?'<img src="art/poet2.png" alt=""><div><small>육유</small><strong>':isQin()?'<img src="art/poet1.png" alt=""><div><small>진관</small><strong>':isSu()?'<img src="art/poet0.png" alt=""><div><small>소식</small><strong>':'<img src="art/ui/li-dialogue.png" alt=""><div><small>이청조</small><strong>') +
       words + "</strong></div>" +
       (line === status ? "<b>" + found.size + " / 5</b>" : "");
   }
@@ -50,7 +51,7 @@ function differences(w) {
       .map(
         (side) =>
           "<div><h3>" +
-          ["비바람 전", "비 갠 뒤"][side] +
+          (isXin()?["제자의 그림","신기질의 그림"]:isLu()?["제자의 그림","육유의 그림"]:isQin()?["제자의 그림","진관의 그림"]:isSu()?["제자의 그림","소식의 그림"]:["비바람 전", "비 갠 뒤"])[side] +
           '</h3><div class="gardenPanel" data-side="' +
           side +
           '"><div class="gardenScene">' +
@@ -76,9 +77,24 @@ function differences(w) {
     "</div>";
   const hintButton = w.querySelector("#hint");
   const hintLine = w.querySelector(".gardenHint");
+  function restoreRiverGuide(){
+    if(river) mentor("두 폭에 서로 다르게 그려진 곳이 다섯 군데 있네. 어느 쪽 그림을 짚어도 좋네.",hintLine);
+  }
+  restoreRiverGuide();
+  if(river){
+    const lines=document.createElement("div");
+    lines.className="lu-couplet";
+    const translations=poems[0].ko.split("\n");
+    poems[0].zh.split("\n").slice(0,2).forEach((line,i)=>{
+      const verse=document.createElement("p");
+      verse.innerHTML='<span lang="zh-Hant">'+esc(line)+'</span>'+esc(translations[i]);
+      lines.append(verse);
+    });
+    w.querySelector(".compare").append(lines);
+  }
   let hintTarget = -1;
   let hintRing;
-  w.querySelectorAll(".gardenPanel").forEach((p, i) => paintGarden(p.querySelector(".gardenScene"), i));
+  w.querySelectorAll(".gardenPanel").forEach((p, i) => (isXin()?paintXinGarden:isLu()?paintLuGarden:isQin()?paintQinGarden:isSu()?paintWestLake:paintGarden)(p.querySelector(".gardenScene"), i));
   w.querySelectorAll(".gardenPanel").forEach(
     (p) =>
       (p.onclick = (e) => {
@@ -94,7 +110,7 @@ function differences(w) {
           ripple.style.top = e.clientY - rect.top + "px";
           p.append(ripple);
           ripple.onanimationend = () => ripple.remove();
-          mentor("그건 아까도 있던 거잖아?");
+          mentor(river?"거긴 두 그림이 같구먼. 다른 곳을 살펴보게.":"그건 아까도 있던 거잖아?");
           return;
         }
         let i = +b.dataset.i;
@@ -106,6 +122,7 @@ function differences(w) {
           hintButton.textContent = "힌트 보기";
           hintLine.replaceChildren();
           delete hintLine.dataset.feedback;
+          restoreRiverGuide();
         }
         w.querySelectorAll('[data-i="' + i + '"]').forEach((z) =>
           z.classList.add("found"),
@@ -132,19 +149,19 @@ function differences(w) {
           verse.innerHTML = "<b>5/5 발견 성공!</b><span lang='zh-Hant'>" +
             poems[0].zh.split("\n").at(-1) + "</span><span>" + poems[0].ko.split("\n").at(-1) + "</span>";
           w.append(verse);
-          win("5 / 5 · 푸른 잎은 살지고 붉은 꽃은 야위었으리.", { completedAt: foundAt });
+          win(isXin()?"5 / 5 · 북고루에서 장강 너머를 바라보았다.":isLu()?"5 / 5 · 황하와 화산을 마음에 담았다.":isQin()?"5 / 5 · 봄비가 남긴 흔적을 모두 찾았다.":isSu()?"5 / 5 · 서호의 두 얼굴을 모두 찾았다.":"5 / 5 · 푸른 잎은 살지고 붉은 꽃은 야위었으리.", { completedAt: foundAt });
           return;
         }
         const popup=document.createElement("div");
         popup.className="discoveryPopup";
         popup.setAttribute("role","status");
-        popup.innerHTML=iconImage(motif)+"<div><strong>"+found.size+"/5 발견 성공!</strong><small>"+
+        popup.innerHTML=(river?'<img src="art/'+(isXin()?"xinView":"luRiver")+details[i][0]+'.png" alt="">':iconImage(motif))+"<div><strong>"+found.size+"/5 발견 성공!</strong><small>"+
           (now-previousFind<3500?"연속 발견 · ":"")+spots[i][2]+"</small></div>";
         w.append(popup);
         setTimeout(()=>popup.remove(),1250);
         const spark = document.createElement("span");
         spark.className = "found-motif";
-        spark.innerHTML = iconImage(motif);
+        spark.innerHTML = river ? '<img src="art/'+(isXin()?"xinView":"luRiver")+details[i][0]+'.png" alt="">' : iconImage(motif);
         b.append(spark);
         spark.onanimationend = () => spark.remove();
         previousFind = now;
@@ -161,7 +178,8 @@ function differences(w) {
       return;
     }
     hintRing?.cancel();
-    hintRing = w.querySelector('[data-i="' + hintTarget + '"]').animate(
+    const targetPanel=river?w.querySelector('.gardenPanel[data-side="'+details[hintTarget][1]+'"]'):w;
+    hintRing = targetPanel.querySelector('[data-i="' + hintTarget + '"]').animate(
       [{ outline: "3px solid #e8b64d" }, { outline: "3px solid transparent" }],
       { duration: 1400, iterations: 2 },
     );
@@ -175,7 +193,7 @@ function obstacleKey() {
       ([key, name]) =>
         '<span><img src="art/ui/rhythm-' +
         key +
-        (key === "leaf" ? ".png" : ".svg") +
+        ".png" +
         '" alt="">' +
         name +
         "</span>",
@@ -185,7 +203,7 @@ function obstacleKey() {
 const rainSong = new Audio("music/you-clouds-rain.wav");
 rainSong.preload = "none";
 const rainPlaySeconds = 50.4;
-const rainCountBeat = 60 / 79;
+let rainCountBeat = 60 / (Number(document.body.dataset.rhythmBpm) || 79);
 const rainClearPercent = 50;
 const rainHitWindow = 0.30;
 const rainPerfectWindow = 0.14;
@@ -253,7 +271,7 @@ function rhythm(w) {
           "</button></div>",
       )
       .join("") +
-    '</div><aside><div class="song-info"><p class="song-title">비도 오고 그래서</p>' +
+    '</div><aside><div class="song-info"><p class="song-title">' + esc(document.body.dataset.rhythmTitle || "비도 오고 그래서") + '</p>' +
     '<p id="lessonHint"></p></div><div class="song-feedback"><p id="result" role="status">D · F · J · K</p>' +
     '<progress id="prog" aria-label="악곡 진행" max="' + rainPlaySeconds + '" value="0"></progress></div>' +
     "<div>" +
@@ -332,7 +350,7 @@ function rhythm(w) {
       if (quality === "MISS") finishLesson(false);
       else if (notes.every((n) => n.done)) finishLesson(true);
     } else {
-      if (streak === 3) say("이청조 │ 괜찮아. 다음 방울이 있잖아.");
+      if (streak === 3) say(isXin()?"신기질 │ 숨을 돌리고 다시 박자를 짚어 보게.":isLu()?"육유 │ 한 박자 쉬고 다음 말발굽에 맞춰 보게.":isQin()?"진관 │ 다음 집에서 다시 소리가 날 거야.":document.body.dataset.teacher === "소식" ? "소식 │ 놓쳐도 괜찮아. 다음 소리부터 들어 봐." : "이청조 │ 괜찮아. 다음 방울이 있잖아.");
       if (combo === 1) say("");
     }
   }
@@ -604,8 +622,8 @@ function rhythm(w) {
 function perfume(w) {
   const scene = document.createElement("iframe");
   scene.id = "scentRoom";
-  scene.title = "향기가 머문 자리";
-  scene.src = "scent/index.html";
+  scene.title = isXin()?"등불 사이로":"향기가 머문 자리";
+  scene.src = "scent/index.html"+(isXin()?"?xin":isLu()?"?lu":isQin()?"?qin":isSu()?"?su":"");
   const owner = trial;
   const notifySound = () => scene.contentWindow?.postMessage({type:"scent-sound",enabled:sound}, location.protocol === "file:" ? "*" : location.origin);
   function receive(event) {
@@ -627,7 +645,7 @@ const tasteFamilies = [
   ["begonia", "peony", "rose", "peach"],
 ];
 function tasteSource(key) {
-  return "art/taste/" + key + (key === "bronze" ? ".png" : ".webp");
+  return "art/taste/" + key + ".png";
 }
 function tasteImage(key, label = "") {
   return '<img class="item" src="' + tasteSource(key) + '" alt="' + label + '">';
@@ -640,7 +658,7 @@ function mergeGame(w) {
   const pieces = [],
     images = new Map(),
     run = trial;
-  const familyNames = ["술잔", "청매", "꽃"];
+  const familyNames = isXin()?["물고기","청매","꽃"]:isLu()?["채소","청매","꽃"]:isSu()?["여지","비파","소매"]:["술잔", "청매", "꽃"];
   let count = 0,
     score = 0,
     highest = 0,
@@ -654,14 +672,14 @@ function mergeGame(w) {
   w.innerHTML =
     '<div class="merge"><aside class="drop-kit"><h3>다음 아이템</h3><div id="upcoming"></div>' +
     '</aside><canvas id="bin" width="270" height="360" tabindex="0" aria-label="합성판. 좌우 방향키로 이동하고 스페이스로 투하"></canvas>' +
-    '<aside class="cup-growth"><h3>술잔 성장 순서</h3><ol>' +
+    '<aside class="cup-growth"><h3>'+(isXin()?'회 한 접시 차리기':isLu()?'채소국 끓이기':isSu()?'여지 모으기':'술잔 성장 순서')+'</h3><ol>' +
     tasteFamilies[0]
       .map(
         (key, i) =>
           "<li>" +
           tasteImage(key) +
           "<span><small>" +
-          (i === 3 ? "목표 술잔" : i + 1 + "단계") +
+          (i === 3 ? ((isXin()||isLu()||isSu())?"목표":"목표 술잔") : i + 1 + "단계") +
           "</small>" +
           cupNames[i] +
           "</span></li>",
@@ -868,7 +886,7 @@ function mergeGame(w) {
         state.trialStep = { n: 3, score };
         save();
       }
-      say("목표 술잔 완성!");
+      say(isXin()?"회 한 접시 완성!":isLu()?"채소국 한 그릇 완성!":isSu()?"여지 한 접시 완성!":"목표 술잔 완성!");
     }
   }
   function physics(dt) {
@@ -950,7 +968,7 @@ function mergeGame(w) {
             '"' +
             (i === 0 ? " checked" : "") +
             "><span>" +
-            iconImage(picture) +
+            ((isXin()||isLu())?"":isQin()?(name==="where"?'<img alt="" src="scent/desk/flower-'+(i?7:3)+'.png" style="height:1.5em;width:1.5em;object-fit:contain">':""):iconImage(picture)) +
             label +
             "</span></label>",
         )
@@ -963,20 +981,20 @@ function mergeGame(w) {
     w.innerHTML =
       '<div class="service gardenService"><div class="serviceScenery" aria-hidden="true">' +
       '<i class="fenceLight"></i><i class="sunsetLight"></i><span class="servedCup">' +
-      tasteImage("gold") +
+      tasteImage(tasteFamilies[0][3]) +
       '</span></div><div class="serveTray">' +
-      tasteImage("gold", cupNames[3]) +
-      "<h3>술잔을 어디에서 건넬까?</h3>" +
-      serveChoices("where", "장소", [
-        ["서쪽 정자", "pagoda"],
-        ["동쪽 울타리", "fence"],
+      tasteImage(tasteFamilies[0][3], cupNames[3]) +
+      (isXin()?"<h3>물고기와 술은 어디서 구했나?</h3>":isLu()?"<h3>어떻게 끓인 국일까?</h3>":isQin()?"<h3>진관이 고른 꽃과 술맛은?</h3>":isSu()?"<h3>여지를 어디에서 건넬까?</h3>":"<h3>술잔을 어디에서 건넬까?</h3>") +
+      serveChoices("where", isXin()?"물고기":isLu()?"조리법":isQin()?"꽃":"장소", [
+        [isXin()?"먼 산사":isLu()?"볶기":isQin()?"복숭아꽃":isSu()?"정자":"서쪽 정자", "pagoda"],
+        [isXin()?"저편 포구":isLu()?"삶기":isQin()?"국화":isSu()?"포구":"동쪽 울타리", "fence"],
       ]) +
-      serveChoices("when", "시간", [
-        ["낮", "sun"],
-        ["황혼 뒤", "moon"],
-        ["밤", "lantern"],
+      serveChoices("when", isXin()?"술":isLu()?"양념":isQin()?"술맛":"시간", [
+        [isXin()?"강 건너 성":isLu()?"소금":isQin()?"쓴맛":"낮", "sun"],
+        [isXin()?"앞 마을":isLu()?"넣지 않기":isQin()?"꿀처럼 단맛":isSu()?"해 질 무렵":"황혼 뒤", "moon"],
+        [isXin()?"산 위 정자":isLu()?"꿀":isQin()?"신맛":"밤", "lantern"],
       ]) +
-      btn("give", "술잔을 건네기", "primary") +
+      btn("give", isXin()?"한 상 차리기":isLu()?"채소국 건네기":isSu()?"여지 건네기":"술잔을 건네기", "primary") +
       "</div></div>";
     w.classList.remove("twilight");
     const cup = w.querySelector(".serveTray > img"),
@@ -989,18 +1007,18 @@ function mergeGame(w) {
       if (e.dataTransfer.getData("text/plain") === "wine-cup") tray.click();
     };
     $("#when").onchange = () =>
-      w.classList.toggle("twilight", $("#when input:checked").value === "1");
+      w.classList.toggle("twilight", !isXin() && !isLu() && !isQin() && $("#when input:checked").value === "1");
     $("#give").onclick = () => {
       if (trial.phase !== "play" || trial.paused || overlay.open) return;
-      if ($("#when input:checked").value === "0") say("이청조 │ 아직 해가 저렇게 높은데?");
-      else if ($("#when input:checked").value === "2") say("이청조 │ 벌써 밤이 깊었네.");
-      else if ($("#where input:checked").value === "0") say("이청조 │ 나 여기 있어. 거기 말고!");
+      if ($("#when input:checked").value === "0") say(isXin()?"신기질 │ 술을 사러 강을 건널 필요는 없네.":isLu()?"육유 │ 한 꼬집도 더할 필요가 없었네.":isQin()?"진관 │ 첫 구절에서 술을 꿀에 비겼지.":isSu()?"소식 │ 해가 질 무렵이었어.":"이청조 │ 아직 해가 저렇게 높은데?");
+      else if ($("#when input:checked").value === "2") say(isXin()?"신기질 │ 前村, 눈앞에 보이는 마을이지.":isLu()?"육유 │ 단맛은 채소에서 나오는 걸세.":isQin()?"진관 │ 꿀을 한 숟갈 떠먹는 맛이야.":isSu()?"소식 │ 너무 늦었네. 해가 지는 때였어.":"이청조 │ 벌써 밤이 깊었네.");
+      else if ($("#where input:checked").value === "0") say(isXin()?"신기질 │ 물고기가 살이 오른 별포(別浦)는 포구일세.":isLu()?"육유 │ 煮는 물에 삶는다는 뜻이지.":isQin()?"진관 │ 가을에 다시 만나고 싶었거든.":isSu()?"소식 │ 배를 대는 곳에서 먹었지.":"이청조 │ 나 여기 있어. 거기 말고!");
       else {
         const service = w.querySelector(".service");
         service.classList.add("served");
         service.inert = true;
-        say("동쪽 울타리 · 황혼 뒤");
-        win("이청조 │ 오, 잘했네!");
+        say(isXin()?"저편 포구의 회 · 앞 마을의 술":isLu()?"삶은 채소 · 양념 없이":isQin()?"국화 · 꿀처럼 단 맑은 술":isSu()?"포구 · 해 질 무렵":"동쪽 울타리 · 황혼 뒤");
+        win(isXin()?"신기질 │ 자, 잔을 한 번 더 채워 볼까?":isLu()?"육유 │ 그래, 바로 이 맛일세!":isQin()?"진관 │ 그래, 바로 이 맛이야.":isSu()?"소식 │ 한 접시가 가득 찼네!":"이청조 │ 오, 잘했네!");
       }
     };
   }

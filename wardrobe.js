@@ -29,8 +29,9 @@ function mountWardrobe(w, options) {
   const listen=(node,name,fn)=>node.addEventListener(name,fn,{signal});
   const node=(s)=>w.querySelector(s);
   const make=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el;};
-  const asset=wardrobeAsset;
-  const cardIds=()=>part.items.map(([id])=>id).filter(id=>body.fits[id]);
+  const asset=id=>wardrobeAsset(body.regions?.[id]?(body.reference||"su-reference"):id);
+  const product=id=>id==="straw-shoes"&&body.regions&&bodyId!=="lu"?"su-straw":wardrobeItems.get(id).product;
+  const cardIds=()=>[body.extras?.[part.key],...part.items.map(([id])=>id)].filter(id=>body.fits[id]);
   function motion(el, frames, timing) {
     const anim=el.animate(frames,timing);motions.add(anim);
     anim.finished.catch(()=>{}).finally(()=>motions.delete(anim));
@@ -65,7 +66,7 @@ function mountWardrobe(w, options) {
   }
   async function renderLook(onCommit) {
     const version=++revision, snapshot={...outfit};
-    lookReady=false;
+    lookReady=false;finish.disabled=true;
     const full=id=>[id,0,0,...body.size];
     const prop=body.fits[outfit.hand], top=body.fits[outfit.top];
     const shoes=body.fits[outfit.feet], hair=body.fits[outfit.hair], bottom=body.fits[outfit.bottom];
@@ -88,9 +89,11 @@ function mountWardrobe(w, options) {
       }
     }
     const bootFront=outfit.bottom==="gaiters"?shoes?.overNarrow:[];
-    const layers=[...(shoes?.layers||[body.bareLegs||full(body.feet)]),
+    const plainFeet=(outfit.bottom==="gaiters"&&body.narrowFeet)||body.baseFeet||[body.bareLegs||full(body.feet)];
+    const feet=body.baseFeet&&bootFront?.length?[]:shoes?.layers||plainFeet;
+    const layers=[...feet,
       ...(bottom?.tucked?.[outfit.feet]||bottom?.layers||[]),...(bootFront||[]),...worn,...held,
-      ...(hair?.behind||[]),hair?.head || (hair?.capped?body.cappedHead:body.head),...(hair?.layers||[])];
+      ...(hair?.behind||[]),hair?.head || (hair?.capped?body.cappedHead:body.head),...(body.face&&!hair?.head?[body.face]:[]),...(hair?.layers||[])];
     const present=new Map(Array.from(look.children,el=>[el.dataset.layer,el]));
     const plates=layers.map(([layer,...box])=>{
       const id=(hair?.replaceRibbon && body.noRibbon?.[layer]) || layer;
@@ -100,15 +103,18 @@ function mountWardrobe(w, options) {
     });
     try { await Promise.all(plates.map(({el})=>el.decode())); }
     catch {
-      if(version===revision&&!disposed){
+      if(version===revision&&!disposed&&room.isConnected){
+        finish.disabled=!displayed;
         if(displayed)Object.assign(outfit,displayed);
         lookReady=!!displayed;badge();announce("착용 그림을 불러오지 못했습니다.");
       }
       return;
     }
-    if(disposed||version!==revision)return;
+    if(disposed||version!==revision||!room.isConnected)return;
+    finish.disabled=false;
     for(const {el,id,box} of plates){
       pctStyle(el,box);
+      if(body.regions?.[id])el.style.clipPath=body.regions[id].clip;
       el.classList.toggle("ward-brim",!!hair?.capped && hair.layers.some(layer=>layer[0]===id));
     }
     look.replaceChildren(...plates.map(p=>p.el));
@@ -158,8 +164,8 @@ function mountWardrobe(w, options) {
     const ids=cardIds(),id=ids[index],item=wardrobeItems.get(id);
     selected=null;hintArea(part.key,false);
     for(const b of node(".ward-tabs").children)b.setAttribute("aria-pressed",String(b.dataset.part===part.key));
-    preview.src=asset(item.product);preview.alt=item.name;picker.dataset.item=id;
-    for(const adjacent of [index-1,index+1])preload(wardrobeItems.get(ids[(adjacent+ids.length)%ids.length]).product);
+    preview.src=asset(product(id));preview.alt=item.name;picker.dataset.item=id;
+    for(const adjacent of [index-1,index+1])preload(product(ids[(adjacent+ids.length)%ids.length]));
     const fit=body.fits[id];
     for(const layer of [...(fit.layers||[]),...(fit.behind||[]),...(fit.overNarrow||[]),...Object.values(fit.poses||{}).flat()])preload(layer[0]);
     if(fit.grip)preload(fit.grip[0]);
@@ -213,6 +219,7 @@ function mountWardrobe(w, options) {
     if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;
     if(!d.ghost){
       d.ghost=make("img","ward-drag");d.ghost.alt="";d.ghost.draggable=false;d.ghost.src=preview.src;
+      d.ghost.dataset.item=d.id;
       Object.assign(d.ghost.style,{width:d.r.width+"px",height:d.r.height+"px"});document.body.append(d.ghost);
       picker.classList.add("lifting");closeFeedback();
     }
@@ -278,17 +285,24 @@ function startStoryWardrobe() {
   const t=trial, saved=state.records?.[4];
   if(saved&&(state.collected.includes(4)||saved.kind!=="wardrobe")){rewardTrial();return;}
   trialStage("play");
-  const initial=saved?.outfit||(state.trialStep?.n===4?state.trialStep.outfit:null);
+  const entry=saved || (state.trialStep?.n===4?state.trialStep:null);
+  let initial=entry?.outfit;
+  const revision=isSu()?{suFit:2}:{};
+  if(isSu()&&!entry?.suFit&&initial?.top==="hemp-coat"&&initial.bottom==="rolled-hemp"){
+    initial={...initial, ...wardrobeBodies.su.extras};
+  }
+  if(isSu()&&!initial)initial={hair:"fujin"};
   const config=mountWardrobe($("#work"),{
-    sceneId:"li",bodyId:"li",initial,completed:!!saved,
-    onClue:hint=>trialDialog("〈점강순〉 · 시구 단서","<p>"+esc(hint)+"</p>"+poemHTML(4),true),
-    onWear:outfit=>{state.trialStep={n:4,stage:"wardrobe",outfit};save();},
-    onSolve:outfit=>{(state.records??={})[4]={kind:"wardrobe",outfit};delete state.trialStep;save();playAwardSound("clear");},
+    sceneId:isXin()?"xin":isLu()?"lu":isQin()?"qin":isSu()?"su":"li",
+    initial,completed:!!saved,
+    onClue:hint=>trialDialog(isXin()?"〈수룡음〉 · 시구 단서":isLu()?"〈검문도중우미우〉 · 시구 단서":isQin()?"〈어가오〉 · 시구 단서":isSu()?"〈혜숭춘강만경〉 · 시구 단서":"〈점강순〉 · 시구 단서","<p>"+esc(hint)+"</p>"+poemHTML(4),true),
+    onWear:outfit=>{state.trialStep={n:4,stage:"wardrobe",...revision,outfit};save();},
+    onSolve:outfit=>{(state.records??={})[4]={kind:"wardrobe",...revision,outfit};delete state.trialStep;save();playAwardSound("clear");},
     onSound:clothSound,
     onReward:()=>{if(trial!==t||trial.phase==="award")return;config.dispose();cleanup=()=>{};trial.onPause=null;rewardTrial();},
   });
   cleanup=()=>config.dispose();trial.onPause=on=>config.pause(on);
   if(!saved && state.trialStep?.n===4 && state.trialStep.stage!=="wardrobe"){
-    state.trialStep={n:4,stage:"wardrobe",outfit:restoreWardrobe(wardrobeBodies.li,initial)};save();
+    state.trialStep={n:4,stage:"wardrobe",...revision,outfit:restoreWardrobe(wardrobeBodies[isXin()?"xin":isLu()?"lu":isQin()?"qin":isSu()?"su":"li"],initial)};save();
   }
 }

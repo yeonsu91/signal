@@ -4,12 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#302834" />
-    <title>詩:그널 · 이청조 편</title>
-    <link rel="stylesheet" href="fonts.css" />
-    <link rel="stylesheet" href="game.css" />
-    <link rel="stylesheet" href="interface.css" />
-    <link rel="stylesheet" href="trials.css" />
-    <link rel="stylesheet" href="wardrobe.css" />
+    <title>詩:그널</title>
+    <link rel="stylesheet" href="su.css?v=five19">
+    <link rel="stylesheet" href="qin.css?v=five19">
+    <link rel="stylesheet" href="fonts.css?v=five19" />
+    <link rel="stylesheet" href="game.css?v=five19" />
+    <link rel="stylesheet" href="interface.css?v=five19" />
+    <link rel="stylesheet" href="trials.css?v=five19" />
+    <link rel="stylesheet" href="wardrobe.css?v=five19" />
   </head>
   <body>
     <main id="stage">
@@ -31,24 +33,51 @@
       <div id="toast" role="status"></div>
     </main>
     <dialog id="overlay"><div id="modal"></div></dialog>
-    <script src="story.js"></script>
-    <script src="music.js"></script>
-    <script src="you-clouds-rain-chart.js"></script>
-    <script src="direction.js"></script>
-    <script src="interface.js"></script>
-    <script src="ending.js"></script>
-    <script src="engine.js"></script>
-    <script src="medal.js"></script>
-    <script src="taste-art.js"></script>
-    <script src="missions.js"></script>
-    <script src="wardrobe-data.js"></script>
-    <script src="wardrobe-fit.js"></script>
-    <script src="wardrobe-collection.js"></script>
-    <script src="wardrobe-expanded.js"></script>
-    <script src="wardrobe.js"></script>
-    <script src="trials.js"></script>
+    <script src="story.js?v=five19"></script>
+    <script src="music.js?v=five19"></script>
+    <script src="you-clouds-rain-chart.js?v=five19"></script>
+    <script src="direction.js?v=five19"></script>
+    <script src="interface.js?v=five19"></script>
+    <script src="ending.js?v=five19"></script>
+    <script src="engine.js?v=five19"></script>
+    <script src="medal.js?v=five19"></script>
+    <script src="taste-art.js?v=five19"></script>
+    <script src="missions.js?v=five19"></script>
+    <script src="wardrobe-data.js?v=five19"></script>
+    <script src="wardrobe-fit.js?v=five19"></script>
+    <script src="wardrobe-collection.js?v=five19"></script>
+    <script src="wardrobe-expanded.js?v=five19"></script>
+    <script src="wardrobe-su.js?v=five19"></script>
+    <script src="wardrobe.js?v=five19"></script>
+    <script src="trials.js?v=five19"></script>
+    <script src="su-items.js?v=five19"></script>
+    <script src="su-data.js?v=five19"></script>
+    <script src="su.js?v=five19"></script>
+    <script src="qin-data.js?v=five19"></script>
+    <script src="qin.js?v=five19"></script>
+    <script src="lu-data.js?v=five19"></script>
+    <script src="lu-notes.js?v=five19"></script>
+    <script src="lu-items.js?v=five19"></script>
+    <script src="lu.js?v=five19"></script>
+    <script src="xin-data.js?v=five19"></script>
+    <script src="xin-notes.js?v=five19"></script>
+    <script src="xin-items.js?v=five19"></script>
+    <script src="xin.js?v=five19"></script>
+    <link rel="stylesheet" href="xin.css?v=five19">
+    <link rel="stylesheet" href="lu.css?v=five19">
     <script>
-      if (location.hash === "#scent-review" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      if(directXin && /^#sense-[0-4]$/.test(location.hash)){
+        testingMission=true;
+        selectPoet("xin");
+        const n=Number(location.hash.at(-1));
+        state={route:"xin",name:"제자",memory:0,collected:poems.slice(0,n).map((_,i)=>i),pos:events.findIndex(e=>e.type==="mission"&&e.n===n)};
+        render();
+      } else if (directLu && location.hash === "#river-review") {
+        testingMission=true;
+        selectPoet("lu");
+        state={route:"lu",name:"제자",memory:0,collected:[],pos:events.findIndex(e=>e.type==="mission" && e.n===0)};
+        render();
+      } else if (location.hash === "#scent-review" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
         testingMission = true;
         state = {name:"제자",memory:0,collected:[0,1],pos:events.findIndex(e=>e.type==="mission" && e.n===2)};
         render();
@@ -59,10 +88,12 @@
           state.collected.push(4);
         }
         if (endingPreview) {
+          if(directXin){selectPoet("xin");state.route="xin";} else if (directLu) { selectPoet("lu"); state.route="lu"; } else if (directQin) { selectPoet("qin"); state.route = "qin"; }
           const shot = new URLSearchParams(location.search).get("shot");
-          if (shot === "hall") state.pos = events.findIndex(e => e.shot === "endPaperHold");
+          if ((directXin||directLu||directQin) && shot === "letter") state.pos = events.findIndex(e => e.shot === "endHallEnterHold");
+          else if (shot === "hall") state.pos = events.findIndex(e => e.shot === "endPaperHold");
           else if (shot === "exam") state.pos = events.findIndex(e => e.shot === "endDesk" && e.i === 2);
-          else state.pos = events.findIndex(e => e.id === "05-C" && e.i === 3);
+          else state.pos = events.findIndex(e => e.id === "05-C" && e.i === (directXin||directLu?0:3));
         }
         render();
       } else cover();

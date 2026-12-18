@@ -1,0 +1,73 @@
+body[data-teacher="신기질"] #stage[data-shot^="xin"] :is(#film,#backdrop){object-fit:contain;background-size:contain;background-color:#0e1014;background-repeat:no-repeat}
+body[data-teacher="신기질"] .mission.trial[data-n="4"]:has(.ward-room) {background-image:url(art/xinGallery.png)}
+body[data-teacher="신기질"] .serviceScenery {background:url(art/xinTable.png) center/contain no-repeat;aspect-ratio:16/9;width:min(100cqw,177.777cqh)}
+body[data-teacher="신기질"] .fenceLight {display:none}
+body[data-teacher="신기질"] .trial .gardenScene {background:url(art/xinRiverside.png) center/contain no-repeat;width:min(100cqw,177.777cqh);aspect-ratio:16/9}
+body[data-teacher="신기질"] .trial #work .gardenTools + .compare .gardenPanel {height:auto;aspect-ratio:16/9}
+body[data-teacher="신기질"] .gardenPanel .spot {height:auto;aspect-ratio:1;z-index:1}
+body[data-teacher="신기질"] #stage:has(.su-sequence){background:#080a0d}
+body[data-teacher="신기질"] #stage:has(.su-sequence) #camera {background:#080a0d}
+body[data-teacher="신기질"] .trial #work .gardenTools + .compare {align-content:center}
+body[data-teacher="신기질"] .trial:has(.gardenService) #status:not(:empty) {bottom:18%;pointer-events:none}
+body[data-teacher="신기질"] .trial:has(.ward-room) .ward-verse {background-color:#2d201fbd}
+body[data-teacher="신기질"] .trial .titleMotif img.item {object-fit:contain}
+@media(min-width:901px){
+ body[data-teacher="신기질"] .trial .ward-room[data-scene="xin"] .ward-verse{
+  left:0;top:6%;width:33%;max-width:none;box-sizing:border-box;
+  padding:1.1em .85em;background:linear-gradient(125deg,#372821eb,#463129da);
+  border-left:2px solid #e1b87a;
+ }
+ .ward-room[data-scene="xin"] .ward-verse p{font-size:clamp(15px,1.18vw,21px);margin:.48em 0}
+ .ward-room[data-scene="xin"] .ward-verse span{line-height:1.65}
+ .ward-room[data-scene="xin"] :is(.ward-doll,.ward-floor){left:66%}
+}
+body[data-teacher="신기질"] .end.sceneFade{background-image:linear-gradient(90deg,#171618eb,#37292220),url(art/xinRailSite.png);background-size:100% 100%,contain;background-position:center;background-repeat:no-repeat;background-color:#131415}
+body[data-teacher="신기질"] #stage[data-shot="xinDropAct"] #film{object-fit:cover}
+body[data-teacher="신기질"] #stage[data-shot="xinDropAct"] #backdrop{background-size:cover}
+body[data-teacher="신기질"] #stage[data-shot="xinDropActHold"] #camera{opacity:0}
+body[data-teacher="신기질"] .trial .gardenPanel .spot{width:12%;aspect-ratio:1/1;height:auto}
+body[data-teacher="신기질"] .trial .gardenPanel .spot.s4{width:15%}
+body[data-teacher="신기질"] .trial .gardenPanel .spot.s1{width:9%}
+body[data-teacher="신기질"] .trial .titleMotif img[src$="xinRiverside.png"]{width:88%;border-radius:.4rem}
+body[data-teacher="신기질"] .ward-look{overflow:hidden}
+@media(min-width:901px){
+ body[data-teacher="신기질"] .scroll-open .verse{grid-template-columns:minmax(10em,1fr) 1.9fr;column-gap:1.5em}
+ body[data-teacher="신기질"] .scroll-open .verse [lang="ko"]{word-break:keep-all}
+ body[data-teacher="신기질"] .scroll-roll b{font-size:clamp(18px,1.58cqw,28px);word-break:keep-all}
+}
+body[data-teacher="신기질"] :is(.found-motif,.discoveryPopup) img{object-fit:contain}
+@media(min-width:901px){
+ body[data-teacher="신기질"] .trial #work .compare h3{display:flex;align-items:center;justify-content:center;gap:.8em;color:#53372c;margin:0 0 .6em;font-family:var(--font-title)}
+ body[data-teacher="신기질"] .compare h3::before,body[data-teacher="신기질"] .compare h3::after{content:"";height:1px;width:21%;background:linear-gradient(90deg,transparent,#ad8955)}
+ body[data-teacher="신기질"] .compare h3::after{transform:rotate(180deg)}
+ body[data-teacher="신기질"] .trial .gardenPanel{border:2px solid #775036;box-shadow:0 0 0 2px #ebce90,0 0 0 3px #835b3f,0 5px 9px #593b282a}
+ body[data-teacher="신기질"] .trial #work .gardenTools + .compare{column-gap:1em;padding-inline:.45em}
+}
+@media(min-width:901px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:17/10) and (min-height:760px){
+ .trial .compare>.lu-couplet{display:grid;grid-column:1/-1;text-align:center;color:#493728;gap:.35em;margin-top:1.55em;font:500 clamp(15px,1.2vw,21px)/1.55 var(--font-reading)}
+}
+@media(min-width:901px){
+ body[data-teacher="신기질"] .scroll-open .verse.xin-lines{
+   margin:.6em 0;gap:.36em 1.45em;font-size:clamp(15px,1.36cqw,22px);line-height:1.48;grid-template-columns:1fr 1.95fr;
+ }
+ body[data-teacher="신기질"] .scroll-open .verse.xin-lines[data-no="4"]{
+   grid-template-columns:1fr 1.65fr;font-size:clamp(15px,1.26cqw,21px);line-height:1.38;
+ }
+ .verse.xin-lines p{margin:0}
+ .verse.xin-lines [lang="zh-Hant"]{color:#754027}
+}
+
+/* Match the decoded action tail to the reply head, across both background edges. */
+body[data-teacher="신기질"] #stage[data-shot^="xinFishReply"] :is(#film,#backdrop){filter:brightness(0.98093) contrast(1.04493) saturate(0.923)}
+body[data-teacher="신기질"] #stage[data-shot^="xinLampReply"] :is(#film,#backdrop){filter:brightness(0.96534) contrast(1.02199) saturate(0.972)}
+body[data-teacher="신기질"] #stage[data-shot^="xinLanternReply"] :is(#film,#backdrop){filter:brightness(0.94670) contrast(1.01933) saturate(0.924)}
+body[data-teacher="신기질"] #stage[data-shot^="xinPartReply"] :is(#film,#backdrop){filter:brightness(0.95378) contrast(1.07468) saturate(0.927)}
+body[data-teacher="신기질"] #stage[data-shot^="xinRailReply"] :is(#film,#backdrop){filter:brightness(0.95837) contrast(1.06953) saturate(0.925)}
+body[data-teacher="신기질"] #stage[data-shot^="xinTowerReply"] :is(#film,#backdrop){filter:brightness(0.96445) contrast(1.06278) saturate(0.910)}
+@media(min-width:901px){
+ body[data-teacher="신기질"] .gardenService{background:#37231a;align-items:flex-start}
+ body[data-teacher="신기질"] .gardenService .serveTray{align-self:flex-start;margin-top:3cqh}
+ body[data-teacher="신기질"] .gardenService .servedCup{left:40%;top:73%;width:17%;height:16%;filter:drop-shadow(0 5px 4px #42240880)}
+ body[data-teacher="신기질"] .gardenService .sunsetLight{display:none}
+ body[data-teacher="신기질"] .trial:has(.gardenService) #status:not(:empty){bottom:34%}
+}

@@ -143,7 +143,7 @@ const resultSceneKeys = ["garden", "emptyChairHold", "emptyBoatHold", "cupReceiv
 function prepareTrialScene(n) {
   if (!grounds[n]) return null;
   if (preparedTrialScene?.n === n) return preparedTrialScene;
-  const key = n === 1 ? "rain-eaves" : n === 3 ? "chrysanthemum-table" : grounds[n];
+  const key = isXin()?xinGrounds[n]:isLu()?luGrounds[n]:isQin() ? qinGrounds[n] : isSu() ? suGrounds[n] : n === 1 ? "rain-eaves" : n === 3 ? "chrysanthemum-table" : grounds[n];
   const entrance = prepareSceneImage(art(key));
   const result = key === resultSceneKeys[n] ? entrance : prepareSceneImage(art(resultSceneKeys[n]));
   preparedTrialScene = { n, entrance, result };
@@ -190,12 +190,12 @@ function trialTitle() {
   trial.onPause = null;
   trial.practice = false;
   const motifs = [
-    item(0),
+    isXin()?'<img class="item" src="art/xinRiverside.png" alt="">':isLu()?'<img class="item" src="art/luRiver.png" alt="">':isSu()?suIcon("Duck"):item(0),
     ["D", "F", "J", "K"]
       .map((k) => '<b class="keyDrop">' + k + "</b>")
       .join(""),
-    item(0) + item(6) + item(15) + item(7),
-    tasteImage("celadon") + tasteImage("celadon") + tasteImage("gold"),
+    (isXin()||isLu())?'<img class="item" src="scent/desk/flower-5.png" alt="">':isSu()?suIcon("Blossom"):item(0) + item(6) + item(15) + item(7),
+    isXin()?tasteImage("xin3"):isLu()?tasteImage("lu3"):isSu()?tasteImage("suLychee3"):tasteImage("celadon") + tasteImage("celadon") + tasteImage("gold"),
   ];
   artStage(
     '<div class="titleMotif">' +
@@ -388,7 +388,7 @@ function startWaterClock(seconds) {
       if (whole <= 15 && whole > 0 && (whole <= 5 || whole % 3 === 0))
         tone(whole <= 5 ? 610 : 455, 0.075, undefined, 0.025);
       if (whole === 15 && t.n === 2)
-        say("이청조 │ 향이 날아가기 전에 완성해 보자!");
+        say(isXin()?"신기질 │ 향이 더 옅어지기 전에 서두르게.":isLu()?"육유 │ 매화 향이 날아가기 전에 서두르게.":isQin()?"진관 │ 꽃향기가 흐려지고 있어.":isSu()?"소식 │ 아직 향이 남아 있네. 서둘러 보게.":"이청조 │ 향이 날아가기 전에 완성해 보자!");
       t.last = whole;
     }
     if (!remaining) {
@@ -398,7 +398,7 @@ function startWaterClock(seconds) {
           "조금만 더 살펴볼까?",
           "",
           "향을 완성하기 전에 시간이 지나버렸어요!",
-          "술잔을 건넬 시간이 지났어요.",
+          isXin()?"포구에 밤이 찾아왔어요.":isLu()?"채소국이 식었어요.":isSu()?"여지를 건넬 시간이 지났어요.":"술잔을 건넬 시간이 지났어요.",
           "이번 동작의 시간이 지났어요.",
         ][t.n],
       );
@@ -421,13 +421,13 @@ function trialCheckpoint(label, seconds, begin, ready = false) {
     return;
   }
   trialStage("ready");
-  const serveAction = "장소와 시간을 고른 뒤 [술잔을 건네기]를 누르세요.";
+  const serveAction = isXin()?"물고기와 술을 각각 어디서 구했는지 고른 뒤 [한 상 차리기]를 누르세요.":isLu()?"조리법과 양념을 고른 뒤 [채소국 건네기]를 누르세요.":isQin()?"진관이 고른 꽃과 술맛을 고른 뒤 [술잔을 건네기]를 누르세요.":isSu()?"장소와 시간을 고른 뒤 [여지 건네기]를 누르세요.":"장소와 시간을 고른 뒤 [술잔을 건네기]를 누르세요.";
   const instructions = t.practice
     ? serveAction
     : "[준비 완료]를 누르면 카운트다운 후 35초가 시작됩니다. " + serveAction;
   artStage(
     '<div class="titleMotif">' +
-      tasteImage("gold", cupNames[3]) +
+      tasteImage(tasteFamilies[0][3], cupNames[3]) +
       "</div><h2>" +
       label +
       "</h2><p>" + instructions + "</p>" +
@@ -501,9 +501,9 @@ function failTrial(title, message) {
         return;
       }
       trialDialog(
-        n === 0 ? "마당의 흔적" : "현재 조합",
+        n === 0 ? (isXin()?"북고루의 풍경":isLu()?"북쪽 산수":isSu()?"서호의 풍경":"마당의 흔적") : "현재 조합",
         n === 0
-          ? "다시 도전할 때 [힌트 보기]를 눌러 이청조의 말을 들어 보세요. [추가 힌트 보기]를 누르면 그곳에 동그라미가 나타납니다."
+          ? "다시 도전할 때 [힌트 보기]를 눌러 스승의 말을 들어 보세요. [추가 힌트 보기]를 누르면 그곳에 동그라미가 나타납니다."
           : trial.recipe || "아직 담은 재료가 없어요.",
       );
     };
@@ -583,7 +583,7 @@ function showTrialResult(r, celebrate = false) {
         ? " · 기본 " + r.base + " + 남은 " + r.remaining + "초 × 10"
         : "") +
       "</p>") + "<blockquote>" +
-      "이청조 “" +
+      esc(document.body.dataset.teacher || "이청조") + " “" +
       trialInfo[n][3] +
       "”</blockquote>" +
       btn(

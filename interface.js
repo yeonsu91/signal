@@ -9,21 +9,21 @@ const actionArt = {
   finish: "brush",
 };
 function glyphStyle(key) {
-  return 'style="--glyph:url(art/ui/' + key + '.svg)"';
+  return 'style="--glyph:url(art/ui/' + key + '.png)"';
 }
 function btn(id, label, style = "", graphic = actionArt[id]) {
   return '<button type="button" id="' + id + '" class="illustrated ' + style +
     '" ' + glyphStyle(graphic) + '>' + label + '</button>';
 }
 function iconImage(key) {
-  return '<img class="choice-icon" src="art/ui/' + key + '.svg" alt="">';
+  return '<img class="choice-icon" src="art/ui/' + key + '.png" alt="">';
 }
 
 // The quest is a stage layer. Advancing a line never remounts the opening medallion.
 function showQuest(e) {
   const layer = $("#questLayer");
   const intro = e?.type === "returnQuest" || (e?.id === "P02" && e.i === returnQuest.reaction);
-  const previous = e?.shot === "endGarden" && e.who === "나" ? events[state.pos - 1] : null;
+  const previous = (e?.shot === "endGarden" || e?.shot === "suDusk" || e?.shot === "qSite0" || e?.shot==="xinPartAct"||e?.shot==="luPartAct") && e.who === "나" ? events[state.pos - 1] : null;
   const reaction = previous && previous.shot === e.shot && previous?.words === "귀환 실패";
   const notice = e?.who === "시스템" && e.type === "line";
   if (!intro && !notice && !reaction) {
@@ -47,7 +47,7 @@ function showQuest(e) {
     const artHTML = withMedal
       ? '<div class="quest-medal">' + medalGraphic(intro ? [] : state.collected,
           !!state.echoPlaced, prize ? e.n : -1) + '</div>'
-      : '<img class="quest-mark" alt="" src="art/ui/' + stamp + '.svg">';
+      : '<img class="quest-mark" alt="" src="art/ui/' + stamp + '.png">';
     const heading = '<div class="quest-tag">' + tag + '</div><h2>' + esc(title) + '</h2>';
     const objective = score ? words.split(":")[1].trim() :
       (title === words || words === "현실로 돌아가기" ? "" : words);

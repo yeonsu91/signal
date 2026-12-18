@@ -201,8 +201,8 @@
 .trial[data-phase="result"] .result-rank {align-self:center;position:static;font-weight:650;letter-spacing:.12em;color:#ffe2ac}
 .trial[data-phase="result"] .trialCard > p {max-width:40em;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
 .trial[data-phase="result"] .trialCard > blockquote {color:#f3dece;margin:.15em 0 .4em}
-.lane .drop.petal-trap {background-image:url(art/ui/rhythm-petal.svg);transform:translateX(-50%) rotate(11deg)}
-.lane .drop.samara-trap {background-image:url(art/ui/rhythm-samara.svg);transform:translateX(-50%) rotate(-10deg)}
+.lane .drop.petal-trap {background-image:url(art/ui/rhythm-petal.png);transform:translateX(-50%) rotate(11deg)}
+.lane .drop.samara-trap {background-image:url(art/ui/rhythm-samara.png);transform:translateX(-50%) rotate(-10deg)}
 .trialGuide .obstacle-key {display:flex;justify-content:center;gap:.85em;margin:.7em auto;color:#68534f}
 .obstacle-key span {display:inline-flex;align-items:center;gap:.23em;font:600 clamp(11px,1vw,15px) var(--font-ui)}
 .obstacle-key img {width:1.9em;height:2.1em;object-fit:contain}
@@ -428,7 +428,7 @@
   top: 5%;
   width: 2.4em;
   height: 3em;
-  background: url(art/item0.webp) center/contain no-repeat;
+  background: url(art/item0.png) center/contain no-repeat;
   animation: flowerOrbit 2.2s ease-in-out infinite alternate;
   opacity: 0.72;
 }
@@ -507,7 +507,7 @@
   width:min(90vw,570px);max-height:90svh;margin:auto;text-align:center;
   padding:clamp(28px,4vw,52px) clamp(30px,4vw,58px);color:#44323a;
   background:transparent;border:1px solid transparent;
-  border-image:url(art/ui/poem-scroll-open.svg) 26 38 fill / 21px 27px / 0 stretch;
+  border-image:url(art/ui/poem-scroll-open.png) 78 114 fill / 21px 27px / 0 stretch;
   filter:drop-shadow(0 9px 20px #281c2938)
 }
 .trialGuide[open]{animation:guideOpen .48s cubic-bezier(.16,.8,.2,1) both}
@@ -528,7 +528,7 @@
 .trial .compare>div:not(#trialClock){width:100%;min-width:0}
 .trial .compare h3{margin:.15em;text-align:center}
 .trial .gardenPanel{container-type:size;overflow:hidden;width:100%;height:min(73svh,46vw);aspect-ratio:auto;background:none}
-.gardenScene{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,150cqh);aspect-ratio:1.5;background:url(art/garden.webp) center/100% 100%}
+.gardenScene{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,150cqh);aspect-ratio:1.5;background:url(art/garden.png) center/100% 100%}
 .trial .compare #trialClock{top:50%;left:50%;right:auto;translate:-50% -50%;z-index:2;pointer-events:none}
 .discoveryPopup{position:absolute;z-index:4;top:50%;left:50%;translate:-50% -50%;pointer-events:none;display:flex;align-items:center;gap:.7em;padding:.7em 1.2em;background:#453642f5;color:#fff2d5;border:3px double #d1b483;border-radius:.6em;text-align:center;box-shadow:0 .3em 1.5em #261b2e52;white-space:nowrap;animation:foundNotice 1.25s both}
 .discoveryPopup img{width:2.6em;height:2.6em}.discoveryPopup strong,.discoveryPopup small{display:block}.discoveryPopup strong{font:700 clamp(22px,2.4vw,36px) var(--font-title)}.trial .discoveryPopup small{color:#f2d7ab}
@@ -552,7 +552,7 @@
 .trial .gardenTools .gardenHint[data-feedback=mentor] {
   position:static;align-self:center;min-width:0;min-height:0;padding-block:.4em;text-align:left;
   background:transparent;border:4px solid transparent;
-  border-image:url(art/ui/dialogue-paper.svg) 22 fill / 17px / 0 stretch;
+  border-image:url(art/ui/dialogue-paper.png) 66 fill / 17px / 0 stretch;
 }
 .gardenTools .gardenHint strong {word-break:keep-all;text-wrap:balance;line-height:1.45}
 .gardenHint strong span {display:inline-block;max-width:100%}
@@ -712,7 +712,7 @@
 .serviceScenery {
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   width:max(100cqw,149.06cqh); aspect-ratio:2528/1696; z-index:-1; pointer-events:none;
-  background:url(art/wine.webp) center/100% 100%;
+  background:url(art/wine.png) center/100% 100%;
 }
 .serveTray {
   width:min(95%,66em); margin:.7em; padding:.55em 1em;
@@ -774,7 +774,7 @@
 .trial[data-n="0"] header #trialClock strong {font:650 1.4em/1 var(--font-ui);font-variant-numeric:tabular-nums}
 .trial[data-n="0"] header #trialClock[data-level="final"] {background:#784139}
 .trialGuide strong:empty {display:none}
-.trial .merge canvas {aspect-ratio:3/4;background:transparent url(art/ui/cup-case.svg) center / 100% 100% no-repeat;border:solid transparent;border-width:8px 9px 11px;background-origin:border-box;border-radius:9px}
+.trial .merge canvas {aspect-ratio:3/4;background:transparent url(art/ui/cup-case.png) center / 100% 100% no-repeat;border:solid transparent;border-width:8px 9px 11px;background-origin:border-box;border-radius:9px}
 @media(min-width:801px){
   .trial .merge {grid-template-columns:minmax(120px,175px) min(45cqw,calc((100cqh - 1rem)*.75)) minmax(165px,218px);justify-content:center;gap:clamp(18px,2.2vw,38px)}
   .trial .merge .drop-kit {gap:1em;padding:1.4em .75em}

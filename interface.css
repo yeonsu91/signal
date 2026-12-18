@@ -9,7 +9,7 @@
 .rail button {border-radius:16px 3px 16px 3px;padding:.36em .8em;background-color:#293c42f2}
 .rail button:hover,.rail button[aria-pressed=true] {background-color:#4c5b50}
 .rail .actions {gap:.4em}
-.sign-name,.poem-tab {--glyph:url(art/ui/brush.svg)}
+.sign-name,.poem-tab {--glyph:url(art/ui/brush.png)}
 .illustrated.forward {
   font-size:0; padding:0; background:transparent; border:0; box-shadow:none;
 }
@@ -91,7 +91,7 @@
 .mentor.lit {z-index:1}
 .mentor.lit img {transform:translateY(-1%) scale(1.045);filter:drop-shadow(0 0 6px #ffdf96)}
 .mentor b {
-  position:absolute;bottom:.5%;left:50%;transform:translateX(-50%);background:url(art/ui/name-silk.svg) center/100% 100% no-repeat;
+  position:absolute;bottom:.5%;left:50%;transform:translateX(-50%);background:url(art/ui/name-silk.png) center/100% 100% no-repeat;
   color:#fff4d8;text-shadow:0 1px 3px #26323a;font-size:clamp(14px,1.45cqw,24px);white-space:nowrap;
   padding:.25em 1.65em .36em;
 }
@@ -108,7 +108,7 @@
 .greeting blockquote {font:400 clamp(17px,1.82cqw,30px)/1.46 var(--font-reading);word-break:keep-all}
 .affinity {
   grid-area:affinity;align-self:center;min-height:clamp(75px,7.4cqw,120px);display:flex;align-items:center;gap:2%;
-  padding:1.25% 3.6% 1.25% 1.2%;background:url(art/ui/affinity-paper.svg) center/100% 100% no-repeat;color:#432f36;
+  padding:1.25% 3.6% 1.25% 1.2%;background:url(art/ui/affinity-paper.png) center/100% 100% no-repeat;color:#432f36;
 }
 .affinity img {width:16%;object-fit:contain;flex:none}
 .affinity h3 {font-family:var(--font-ui);font-size:clamp(12px,.96cqw,16px);font-weight:650;color:#825446;letter-spacing:.07em}
@@ -173,7 +173,7 @@
 .model #held img {width:100%;height:auto}
 .lane button {display:flex;justify-content:center;align-items:center;gap:.25em}
 .lane button img {height:min(70%,2em);width:auto;max-width:38%}
-.runtrack #runner {width:1.6em;height:1.6em;background:url(art/ui/shoe.svg) center/contain no-repeat}
+.runtrack #runner {width:1.6em;height:1.6em;background:url(art/ui/shoe.png) center/contain no-repeat}
 @media (max-width:720px) and (orientation:portrait) {
   .costumes button {padding:.12em .25em;gap:0;font-size:.86em}
   .costumes button img {width:1.3em;height:1.3em}
@@ -248,22 +248,22 @@
 #stage, #overlay {-webkit-tap-highlight-color:transparent}
 .dialogue,.mission,.panel,#overlay {
   background:transparent;border:4px solid transparent;
-  border-image:url(art/ui/dialogue-paper.svg) 22 fill / 17px / 0 stretch;
+  border-image:url(art/ui/dialogue-paper.png) 66 fill / 17px / 0 stretch;
   box-shadow:none;filter:drop-shadow(0 3px 5px #241c2933);
 }
 .dialogue .speaker {
   left:0;bottom:calc(100% - 2px);padding:.2em 1.65em .26em;max-width:96%;overflow-wrap:anywhere;
-  border:0;background:transparent url(art/ui/speaker-brocade.svg) center/100% 100% no-repeat;
+  border:0;background:transparent url(art/ui/speaker-brocade.png) center/100% 100% no-repeat;
   color:#fff8e8;text-shadow:0 1px 2px #332033;
 }
-.rail .place {border:0;box-shadow:none;padding:.44em 1.35em;background:transparent url(art/ui/location-slip.svg) center/100% 100% no-repeat}
+.rail .place {border:0;box-shadow:none;padding:.44em 1.35em;background:transparent url(art/ui/location-slip.png) center/100% 100% no-repeat}
 .illustrated:not(.forward),.poem-tab {
-  --surface:url(art/ui/action-paper.svg);border-color:transparent;box-shadow:none;
+  --surface:url(art/ui/action-paper.png);border-color:transparent;box-shadow:none;
   background:transparent var(--surface) center/100% 100% no-repeat;
 }
-.illustrated.primary,.illustrated.quest-confirm,.illustrated.glass {--surface:url(art/ui/action-plum.svg)}
-.rail .illustrated {--surface:url(art/ui/rail-jade.svg);border:0;padding:.42em 1em}
-.rail .illustrated[aria-pressed=true] {--surface:url(art/ui/rail-lit.svg);background:transparent var(--surface) center/100% 100% no-repeat}
+.illustrated.primary,.illustrated.quest-confirm,.illustrated.glass {--surface:url(art/ui/action-plum.png)}
+.rail .illustrated {--surface:url(art/ui/rail-jade.png);border:0;padding:.42em 1em}
+.rail .illustrated[aria-pressed=true] {--surface:url(art/ui/rail-lit.png);background:transparent var(--surface) center/100% 100% no-repeat}
 .illustrated:hover,.poem-tab:hover {filter:brightness(1.09)}
 .illustrated:active,.poem-tab:active {filter:brightness(1.14);transform:translateY(1px)}
 .illustrated:focus-visible,.poem-tab:focus-visible,.scroll-roll:focus-visible {
@@ -274,7 +274,7 @@
 .scroll-roll,.scroll-roll:hover,.scroll-roll:focus-visible {
   width:min(82%,470px);height:auto;aspect-ratio:430/137;min-height:82px;
   padding:.5em 0;border:0;box-shadow:none;color:#503448;
-  background:transparent url(art/ui/poem-scroll-bound.svg) center/100% 100% no-repeat;
+  background:transparent url(art/ui/poem-scroll-bound.png) center/100% 100% no-repeat;
   filter:drop-shadow(0 7px 7px #281e304d);gap:0;
 }
 .scroll-roll:focus-visible {filter:drop-shadow(0 0 4px #ffe5a6)}
@@ -283,7 +283,7 @@
 .scroll-roll span {font-size:clamp(11px,1cqw,15px)}
 .sheet.scroll-open {
   border:1px solid transparent;background:transparent;
-  border-image:url(art/ui/poem-scroll-open.svg) 26 38 fill / 21px 27px / 0 stretch;
+  border-image:url(art/ui/poem-scroll-open.png) 78 114 fill / 21px 27px / 0 stretch;
   padding:clamp(27px,2.6cqw,44px) clamp(32px,4cqw,65px);
 }
 @media(max-width:720px) and (orientation:portrait) {
@@ -339,7 +339,7 @@
   display:inline-flex;align-items:center;justify-content:center;gap:.35em;flex:none;
   min-height:40px;padding:2px .95em 2px .22em;color:#fff1d1;border:0;
   border-radius:0;box-shadow:none;text-shadow:0 1px 2px #1e2b2d;
-  background:transparent url(art/ui/rail-jade.svg) center/100% 84% no-repeat;
+  background:transparent url(art/ui/rail-jade.png) center/100% 84% no-repeat;
   font:650 clamp(13px,1.2cqw,19px)/1 var(--font-ui);font-variant-numeric:tabular-nums;
 }
 .puzzle-hud:hover {filter:brightness(1.12)}
@@ -371,7 +371,7 @@
   #stage[data-shot="endGarden"] .quest-progress {grid-column:2;font-size:1.6cqw}
   #stage[data-shot="endGarden"] .notice-actions .quest-confirm {min-height:3.5rem;font-size:clamp(19px,1.8cqw,30px);padding-inline:2em}
 }
-.end.sceneFade {place-content:stretch;text-align:left;background:#233d40 url(art/ending-after-rain.webp) center/cover;align-items:center}
+.end.sceneFade {place-content:stretch;text-align:left;background:#233d40 url(art/ending-after-rain.png) center/cover;align-items:center}
 .ending-copy {margin-left:9%;max-width:48%;color:#fff2d9;text-shadow:0 2px 10px #182b2a}
 .ending-copy small {font:600 clamp(14px,1.25cqw,21px) var(--font-reading);letter-spacing:.15em;color:#eed2a6}
 .ending-copy h1 {margin:.35em 0 .45em;font:500 clamp(42px,5.5cqw,88px)/1.2 var(--font-title)}
@@ -385,7 +385,7 @@
 .cover .credit span {font:italic 14px/1.3 Georgia,serif;letter-spacing:.045em}
 .cover .credit b {font:500 18px/1.3 var(--font-han);letter-spacing:.16em}
 .cover #new {
-  --surface:url(art/ui/cover-invitation.svg);
+  --surface:url(art/ui/cover-invitation.png);
   color:#fff4dc;font:650 clamp(19px,1.65cqw,27px)/1.2 var(--font-title);
   width:clamp(198px,19cqw,290px);aspect-ratio:300/72;padding:0;
   justify-content:center;letter-spacing:.13em;text-indent:.13em;

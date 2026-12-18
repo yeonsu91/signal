@@ -21,6 +21,7 @@ let scoreFade = 0,
 
 function scoreName(e) {
   if (!e) return "";
+  if (e.suArt && e.id==="05-C") return roomScores.garden;
   if (e.id === "05-C") return e.i === 2 || e.i === 3 ? roomScores.garden : "";
   if (e.shot) return roomScores[e.bg];
   if (e.type === "mission" && e.n === 1) return "";

@@ -28,7 +28,7 @@ const wardrobeBodies = {
     },
   },
 };
-const wardrobeAsset = id => "art/wardrobe/" + id + ".webp";
+const wardrobeAsset = id => "art/wardrobe/" + id + ".png";
 const legacyWardrobe = {
   top:["thin-robe","winter-coat",null,null],bottom:["fine-skirt","wide-pants"],
   feet:["silk-slippers","socks"],hair:["ribbon","gold-pin"],hand:[null,"letter",null],

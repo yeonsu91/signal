@@ -40,8 +40,8 @@ function buildFinalExam(container, shot) {
   sheet.setAttribute("aria-label", "중국고전시가2 기말고사");
   const ring = '<span class="exam-target" aria-hidden="true"></span><svg class="exam-ring" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" pathLength="1"/></svg>';
   const sections = finalQuestions.map(([question, choices, correct], i) =>
-    '<section><h3>' + (i + 1) + '. ' + esc(poems[i].title) + '</h3><p lang="zh-Hant">' +
-    esc(poems[i].zh) + '</p><h4>' + esc(question) + '</h4><ol>' +
+    '<section><h3>' + (i + 1) + '. ' + esc(isXin()?poems[i].title.split("(")[0]+"〉":isQin() ? "〈"+qinData.exam[i][0]+"〉" : isSu() ? "〈"+suExam[i][0]+"〉" : poems[i].title) + '</h3><p lang="zh-Hant">' +
+    esc(isXin()?poems[i].zh.split("\n").slice([4,6,4,1,2][i],[8,10,6,4,4][i]).join("\n"):isQin() ? qinData.exam[i][1].split("\n").slice(i===2?6:0,i===2?10:4).join("\n") : isSu() ? suExam[i][1] : poems[i].zh) + '</p><h4>' + esc(question) + '</h4><ol>' +
     choices.map((choice, j) => '<li><span class="exam-number"><span>' + numbers[j] +
       '</span>' + (j === correct ? ring : '') + '</span><span class="exam-choice">' + (j === correct ? '<span class="exam-laser">' + esc(choice) + '</span>' : esc(choice)) + '</span></li>').join("") +
     '</ol></section>');

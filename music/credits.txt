@@ -1,0 +1,4 @@
+Salamander Grand Piano by Alexander Holm, CC BY 3.0
+https://tonejs.github.io/audio/salamander/
+https://creativecommons.org/licenses/by/3.0/
+Resampled and adjusted pitch, duration, gain and reverb for the piano arrangements.

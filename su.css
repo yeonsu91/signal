@@ -1,0 +1,94 @@
+body[data-teacher="소식"] .mission.trial[data-n="4"]:has(.ward-room) {background-image:url(art/suBank.png)}
+body[data-teacher="소식"] .serviceScenery {background:url(art/suMarket.png) center/contain no-repeat;aspect-ratio:793/496}
+body[data-teacher="소식"] .fenceLight {display:none}
+body[data-teacher="소식"] .end.sceneFade {background:#14202c url(art/suEnd.png) center/contain no-repeat}
+body[data-teacher="소식"] .ending-copy h1 {font-size:4.6cqw}
+body[data-teacher="소식"] .trial .gardenScene {background:url(art/suLake.png) center/contain no-repeat;width:min(100cqw,159.88cqh);aspect-ratio:793/496}
+body[data-teacher="소식"] .trial #work .gardenTools + .compare .gardenPanel {height:auto;aspect-ratio:793/496}
+body[data-teacher="소식"] .gardenPanel .spot {width:11%;height:auto;aspect-ratio:1;z-index:1}
+.su-detail {position:absolute;translate:-50% -50%;pointer-events:none}
+.su-detail.Duck {width:10%}
+.su-detail.Willow {width:15%}
+.su-detail.Bell {height:17%}
+.su-detail.patch {width:6%;height:8%;background:#ad694a9c;border:1px dashed #794122;rotate:12deg}
+.su-detail.rail {width:8%;height:1.6%;background:#ac9f8b;box-shadow:0 2px 2px #463d33}
+.su-detail.rail:before,.su-detail.rail:after {content:"";position:absolute;bottom:-200%;height:420%;width:18%;background:linear-gradient(90deg,#77685b,#ded1b6);border-radius:2px}
+.su-detail.rail:before{left:0}.su-detail.rail:after{right:0}
+#stage[data-shot^="su"] #film{object-fit:contain}
+#stage[data-shot^="su"] #backdrop{background-size:contain;background-repeat:no-repeat;background-position:center}
+#stage #content.su-arrival .dialogue{animation:su-intro .36s 1.35s both}
+@keyframes su-intro{from{opacity:0}to{opacity:1}}
+.su-sequence,.su-sequence>div{position:absolute;inset:0;background:center/contain no-repeat}
+.su-sequence{z-index:2;pointer-events:none}
+.su-shoes{position:absolute;width:22%;bottom:12%;left:39%;filter:drop-shadow(0 8px 12px #24190580)}
+body[data-teacher="소식"] #stage[data-shot^="su"] #backdrop {background-size:contain;background-color:#090d10}
+body[data-teacher="소식"] #stage[data-shot^="su"] #film {object-fit:contain;background-color:#090d10}
+body[data-teacher="소식"] #stage:has(.su-sequence){background:#080a0d}
+body[data-teacher="소식"] #stage:has(.su-sequence) #camera {background:#080a0d}
+body[data-teacher="소식"] .trial #work .gardenTools + .compare {align-content:center}
+body[data-teacher="소식"] .trial:has(.gardenService) #status:not(:empty) {bottom:18%;pointer-events:none}
+body[data-teacher="소식"] .trial:has(.ward-room) .ward-verse {background-color:#2d201fbd}
+body[data-teacher="소식"] .trial .titleMotif img.item {object-fit:contain}
+body[data-teacher="소식"] .trial[data-n="3"] .cup-growth li[aria-current] .item {background:url(art/suMedal.png) center/contain no-repeat}
+#backdrop:has(.su-place){container-type:size;overflow:hidden}
+.su-place{position:absolute;top:50%;left:50%;translate:-50% -50%;aspect-ratio:var(--site-ratio);height:min(100cqh,calc(100cqw / var(--site-ratio)));overflow:hidden}
+.su-place>img:first-child{display:block;height:100%;width:auto}
+.su-actor{position:absolute;top:var(--top);left:var(--x,50%);translate:-50% 0;height:var(--height);width:auto;max-width:none;pointer-events:none}
+.su-actor{--top:5%;--height:109%}
+.su-actor[data-pose="0"]{--top:4.5%;--height:57%}
+.su-actor[data-pose="1"]{--top:4.5%;--height:56%}
+.su-actor[data-pose="2"]{--top:6.2%;--height:55%}
+.su-actor[data-pose="4"]{--top:5.8%;--height:55%;--x:46%}
+.su-actor[data-pose="5"]{--top:6%;--height:104%}
+.su-actor[data-pose="6"],.su-actor[data-pose="7"]{--height:104%}
+/* Table planes from the actual movie frames, registered to a 16:10 stage. */
+.su-table{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.su-table[data-frame="suMeetHold"]{
+ z-index:1;
+ clip-path:polygon(0 57.6%,37% 57.6%,37.3% 57%,38.2% 56.5%,40% 56.1%,42% 56%,44% 56.1%,45.5% 56.45%,46.6% 57%,47% 57.6%,50% 57.6%,49.9% 55%,50.4% 54.3%,51.8% 53.8%,53.5% 53.65%,55.2% 53.85%,56.5% 54.3%,56.85% 55%,56.55% 57.6%,100% 57.6%,100% 100%,0 100%);
+}
+/* Clean wood beneath the new cup positions, before the original rim begins. */
+.su-place:has(.su-table[data-frame="suListenStart"])::before{
+ content:"";position:absolute;inset:0;background:center/contain no-repeat url(art/suMeetHold.png);
+ clip-path:polygon(0 58%,34% 58%,34% 82%,0 82%);
+ mask-image:linear-gradient(to right,black 24%,transparent 34%);
+}
+.su-table[data-frame="suListenStart"]{
+ clip-path:polygon(7% 74%,11% 71%,16% 67%,20% 64%,24% 63%,28% 64%,29.45% 65.4%,29.9% 66.5%,29.55% 69%,85% 69%,85% 92%,7% 92%);
+ mask-image:linear-gradient(to right,transparent 7%,black 10%,black 75%,transparent 84%),
+            linear-gradient(to bottom,transparent 61%,black 63%,black 89%,transparent 92%),
+            linear-gradient(to bottom,transparent 69%,black 72%),
+            linear-gradient(to right,black 30%,transparent 33%);
+
+ mask-composite:intersect,intersect,add;
+
+}
+.su-actor[data-pose="3"]{
+ --height:73%;--top:7.6%;--x:44.4%;
+ clip-path:polygon(0 0,100% 0,100% 83%,81% 83%,80.25% 84.3%,81% 84.5%,81.6% 87%,82.6% 89%,83.2% 91%,83.6% 92%,83.9% 93.4%,83.5% 94.5%,83.5% 95.6%,82.8% 96.2%,82.1% 96%,81.7% 96.7%,80.6% 96.4%,79.2% 94.4%,77.7% 90.5%,76.2% 86.9%,77.7% 92.4%,79% 95%,78.6% 95.7%,77.6% 95.6%,76.5% 94.1%,75% 90%,73.5% 87.6%,72.7% 86.2%,72% 86.2%,71.6% 86.8%,71.1% 88.7%,70.5% 89.7%,69.6% 90.1%,69.1% 89.5%,69.1% 88.9%,69.8% 87.5%,70.4% 84.5%,68% 84%,65.2% 81%,63% 76%,0 76%);
+}
+
+@media(min-width:901px){
+ body[data-teacher="소식"] .trial .ward-room[data-scene="su"] .ward-verse{
+  left:0;top:6%;width:33%;max-width:none;box-sizing:border-box;
+  padding:1.1em .85em;background:linear-gradient(125deg,#372821eb,#463129da);
+  border-left:2px solid #e1b87a;
+ }
+ .ward-room[data-scene="su"] .ward-verse p{font-size:clamp(15px,1.18vw,21px);margin:.48em 0}
+ .ward-room[data-scene="su"] .ward-verse span{line-height:1.65}
+ .ward-room[data-scene="su"] :is(.ward-doll,.ward-floor){left:66%}
+}
+.ward-room[data-scene="su"] .ward-look{overflow:hidden}
+.ward-room[data-scene="su"] .ward-pick{overflow:hidden}
+.ward-room[data-scene="su"] .ward-look:has([data-layer="su-bamboo-grip"]) :is([data-layer$="-held"],[data-layer="w05-wugou-in-hand"]){filter:brightness(.91) saturate(1.1)}
+:is(.ward-pick[data-item="su-bamboo"] img,.ward-drag[data-item="su-bamboo"]){
+ clip-path:polygon(46% 5%,53% 5%,57% 10%,64% 16%,66% 20%,69% 32%,74% 55%,78% 71%,78% 78%,74% 85%,72% 91%,70% 94%,67% 90%,63% 75%,62% 57%,60% 58%,62% 65%,60% 69%,60% 87%,58% 90%,57% 89%,57% 97%,54% 94%,54% 68%,51% 66%,52% 59%,39% 56%,37% 76%,32% 92%,30% 94%,28% 91%,26% 84%,22% 78%,22% 73%,27% 48%,32% 23%,35% 16%,43% 10%);
+}
+/* Keep the original face above the tied hair without a second chin. */
+.ward-room[data-scene="su"] [data-layer="su-head"]{clip-path:inset(0 0 55% 0)}
+.ward-room[data-scene="su"] [data-layer^="su-wear-"]{
+ clip-path:polygon(0 0,100% 0,100% 100%,77% 100%,77% 71%,23% 71%,23% 100%,0 100%);
+}
+.ward-room[data-scene="su"] .ward-look:has([data-layer^="su-wear-"]) :is([data-layer$="-held"],[data-layer="w05-wugou-in-hand"]){filter:brightness(.91) saturate(1.1)}
+.ward-room[data-scene="su"] .ward-look:has([data-layer="su-cloth"]) [data-layer^="socks-"]{clip-path:inset(0 0 4% 0)}
+.ward-room[data-scene="su"] .ward-look:has([data-layer="w06-gaiters-in-fur-boots"]) [data-layer$="-leg-front"]{clip-path:polygon(0 0,31% 0,31% 16%,69% 16%,69% 0,100% 0,100% 100%,0 100%)}

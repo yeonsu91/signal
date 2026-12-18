@@ -1,0 +1,6 @@
+진관 청각 · 바이브 〈가을 타나 봐〉 피아노 시안
+원곡 작곡 류재현. 조성 참고 https://www.akbobada.com/albumdetailedpage.html?albumID=43054
+선율 참고 이무진 버전 공개 샘플 https://www.musicscore.co.kr/m_score/score_detail.asp?s_rndidx=I6b2EVmM22021091580844
+Alexander Holm, Salamander Grand Piano, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://tonejs.github.io/audio/salamander/ 의 샘플을 리샘플링하고 길이·음량·잔향을 조정함.
+곡의 편곡 및 공개 이용허락은 미확인. 로컬 검토용.

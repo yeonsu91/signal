@@ -2,8 +2,11 @@
 const $ = selector => document.querySelector(selector);
 const room = $('#room'), dial = $('#dial'), matView = $('#matView');
 const types = ['silk','cotton','bamboo'], materials = ['비단 자리','솜 자리','대자리'];
+const xin=location.search==='?xin',lu=xin||location.search==='?lu';
+const qin=location.search==='?qin';
+const su=qin||location.search==='?su';
 const seasons = ['봄','여름','초가을','겨울'];
-const src = key => './' + key + '.webp';
+const src = key => './' + key + '.png';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 let season = 1, angle = 0, selected = -1, progress = 0;
 let audio, soundOn=true, spraying=false;
@@ -43,7 +46,10 @@ function showSeason(userSet=true){
   dial.style.setProperty('--turn',angle+'deg');
   dial.setAttribute('aria-label','사계절 회전판 · '+seasons[season]);
   if(userSet && stage==='season'){
-   if(season===2)showStage('finish');
+   if(season===((lu||su)?0:2))showStage('finish');
+   else if(lu)say("스승이 이른 봄이었다고 했어요. 春을 눌러 보세요.");
+   else if(qin)say('청명절에 꽃이 피었지. 회전판의 봄을 눌러 보세요.');
+   else if(su)say('해당화가 피는 철이었지. 아직 여름은 이르고. 春을 눌러 보세요.');
    else say(seasons[season]+'이네요. 시구 끝의 秋는 가을이에요. 회전판의 秋를 눌러 보세요.');
   }
 }
@@ -96,7 +102,8 @@ function renderMats(){
  }
 
  $('#reroll').hidden=selected<0;
- $('#matHint').textContent=selected>=0 && selected!==2 ? '옥처럼 서늘한 것은 대나무로 엮은 자리예요. 왼쪽 대자리를 오른쪽 바닥에 옮겨 보세요.' : selected<0?'옥처럼 서늘한 돗자리를 골라 오른쪽 빈 바닥으로 끌어 놓으세요.':materials[selected]+(progress===1?'를 펼쳤어요. 위로 밀면 다시 말립니다.':' · 말린 끝을 아래로 밀어 펼치세요.');
+ $('#matHint').textContent=selected>=0 && selected!==(xin?0:lu?1:2) ? xin?"등불 아래 윤기가 도는 비단 자리를 찾아 보세요.":lu?"추운 날엔 솜을 넣은 두툼한 자리가 좋아요.": '옥처럼 서늘한 것은 대나무로 엮은 자리예요. 왼쪽 대자리를 오른쪽 바닥에 옮겨 보세요.' : selected<0?xin?"왼쪽 비단 자리를 오른쪽 바닥에 펼쳐 보세요.":lu?'찬 땅에 펼칠 포근한 자리를 오른쪽으로 끌어 놓으세요.':'옥처럼 서늘한 돗자리를 골라 오른쪽 빈 바닥으로 끌어 놓으세요.':materials[selected]+(progress===1?'를 펼쳤어요. 위로 밀면 다시 말립니다.':' · 말린 끝을 아래로 밀어 펼치세요.');
+
 }
 function place(i){selected=i;progress=0;renderMats();rustle([1500,650,950][i],.16)}
 types.forEach((key,i)=>{
@@ -111,14 +118,54 @@ $('#reroll').onclick=rewind;
 drag($('#spread'),e=>selected>=0?{y:e.clientY,from:progress,band:-1}:null,(e,g)=>{
  progress=clamp(g.from+(e.clientY-g.y)/($('#lay').clientHeight*.68),0,1);const band=Math.floor(progress*6);
  if(band!==g.band){rustle([1800,640,1200][selected],.12);g.band=band}renderMats();
-},(e,g,cancel)=>{if(cancel)progress=g.from;else if(progress>.85)progress=1;else if(g.from>0&&progress<.07){rewind();return}renderMats();if(!cancel && selected===2 && progress===1){matView.hidden=true;showStage('season');dial.focus()}});
+},(e,g,cancel)=>{if(cancel)progress=g.from;else if(progress>.85)progress=1;else if(g.from>0&&progress<.07){rewind();return}renderMats();if(!cancel && selected===(xin?0:lu?1:2) && progress===1){matView.hidden=true;showStage('season');dial.focus()}});
 const desk=$('#deskView');
+if(su){
+ if(!qin)room.classList.add("su-room");
+ if(!qin)Array.from($("#seasons").children).forEach((img,i)=>img.src=src("suSeason"+[0,2,3][i]));
+ desk.src=qin?'desk/index.html?qin':'desk/index.html?su';
+ $('.guide-heading [lang]').textContent='海棠 · 東風嫋嫋泛崇光';
+}
 const stages={
  scent:['1 / 3　향 만들기','왼쪽 아래의 빛나는 조향 작업대를 눌러 향을 만들어 보세요.'],
  mat:['2 / 3　돗자리 펼치기','향이 준비됐어요. 오른쪽 아래의 돗자리를 눌러 옥처럼 서늘한 자리를 찾아보세요.'],
  season:['3 / 3　계절 맞추기','돗자리를 펼쳤어요. 오른쪽 회전판을 돌리거나 계절 글자를 눌러 시구 속 계절을 맞춰 보세요.'],
  finish:['향기가 머문 자리','향과 돗자리, 계절이 모두 어우러졌어요. 향 완성을 눌러 보세요.']
 };
+if(su){
+ $('#openMats').hidden=true;
+ stages.scent[0]='1 / 2　향 만들기';
+ stages.season=['2 / 2　계절 맞추기','시 첫머리의 동풍은 어느 계절의 바람일까요? 오른쪽 회전판에서 골라 보세요.'];
+ stages.finish[1]='달빛 아래 꽃향기가 번져요. 향 완성을 눌러 보세요.';
+}
+if(qin){
+ $('.guide-heading [lang]').textContent='江城子 · 桃花香。李花香。';
+ stages.scent[1]='왼쪽 작업대를 눌러 두 가지 꽃향기를 섞어 보세요.';
+ stages.season[1]='청명절의 버드나무 길을 떠올리며 오른쪽 회전판에서 계절을 고르세요.';
+ stages.finish[1]='버드나무 아래, 두 꽃의 향기가 어우러졌어요. 향 완성을 눌러 보세요.';
+}
+if(lu){
+ desk.src=xin?'desk/index.html?xin':'desk/index.html?lu';
+ const spring=$("#seasons img");
+ spring.style.mask="url(spring.png) center / 100% 100% no-repeat";
+ spring.style.objectFit="contain";
+ spring.src=xin?"../art/xinLanternSite.png":"../art/luPlumSite.png";
+ stages.finish[0]="이십 리의 향기";
+ $('.guide-heading [lang]').textContent='梅花絶句 · 二十里中香不斷';
+ stages.mat[1]='아직 땅이 차가워요. 오른쪽 아래에서 솜을 넣은 자리를 찾아 펼치세요.';
+ stages.season[1]='스승이 들려준 이른 봄 매화길을 떠올려 보세요. 회전판에서 계절을 고르세요.';
+ stages.finish[1]='청양궁에서 완화계까지 향기가 이어집니다. 향 완성을 누르세요.';
+}
+if(xin){
+ room.classList.add("su-room","xin-room");
+ Array.from($("#seasons").children).slice(1).forEach((img,i)=>img.src=src("suSeason"+(i+2)));
+ const view=$("#seasons img");
+ Object.assign(view.style,{mask:"none",inset:"7.9% auto auto 35.3%",width:"54.7%",height:"44.1%",clipPath:"none",objectFit:"contain",background:"#45251b"});
+ $('.guide-heading [lang]').textContent='靑玉案 · 笑語盈盈暗香去';
+ stages.mat[1]='등불이 비치는 자리에 비단을 펼쳐 보세요. 오른쪽에 말아 둔 자리를 누르세요.';
+ stages.season[1]='정월 대보름은 음력으로 봄의 첫 달이에요. 회전판에서 계절을 고르세요.';
+ stages.finish=['등불 사이로','은은한 향기를 따라 등불 아래로 걸어 보세요. 향 완성을 누르세요.'];
+}
 function showStage(next){
  stage=next;
  const targets={scent:$('#openDesk'),mat:$('#openMats'),season:dial};
@@ -145,8 +192,10 @@ window.addEventListener('message',e=>{
  if(stage!=='scent')return;
  if(e.data==='scent-desk-close'){desk.hidden=true;$('#openDesk').focus();return}
  const blend=e.data;
- if(blend?.type==='scent-recipe' && blend.flower===6 && blend.grind===3 && blend.drops===3 && blend.shake===3){
-  desk.hidden=true;showStage('mat');$('#openMats').focus();
+ if(blend?.type==='scent-recipe' && (qin?blend.flower===4&&blend.pair?.includes(3)&&blend.pair.includes(4):blend.flower===(lu?5:su?0:6)) && blend.grind===3 && blend.drops===3 && blend.shake===3){
+  desk.hidden=true;
+  if(su){showStage('season');dial.focus();}
+  else{showStage('mat');$('#openMats').focus();}
  }
 });
 $('.spray').onclick=()=>{
@@ -159,5 +208,5 @@ $('.spray').onclick=()=>{
  }
  setTimeout(()=>{mist.remove();relay(parent,'scent-complete')},620);
 };
-showSeason(false);renderMats();showStage('scent');
+showSeason(false);if(!su)renderMats();showStage('scent');
 relay(parent,'scent-ready');

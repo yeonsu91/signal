@@ -1,0 +1,51 @@
+body[data-teacher="진관"] .mission.trial[data-n="4"]:has(.ward-room) {background-image:url(art/qSite4.png)}
+body[data-teacher="진관"] .serviceScenery {background:url(art/qSite3.png) center/contain no-repeat;aspect-ratio:793/496}
+body[data-teacher="진관"] .fenceLight {display:none}
+body[data-teacher="진관"] .end.sceneFade {background:#14202c url(art/qSite0.png) center/contain no-repeat}
+body[data-teacher="진관"] .trial .gardenScene {background:url(art/qSite0.png) center/contain no-repeat;width:min(100cqw,159.88cqh);aspect-ratio:793/496}
+body[data-teacher="진관"] .trial #work .gardenTools + .compare .gardenPanel {height:auto;aspect-ratio:793/496}
+body[data-teacher="진관"] .gardenPanel .spot {width:11%;height:auto;aspect-ratio:1;z-index:1}
+body[data-teacher="진관"] #stage[data-shot^="q"] #backdrop {background-size:contain;background-color:#090d10}
+body[data-teacher="진관"] #stage[data-shot^="q"] #film {object-fit:contain;background-color:#090d10}
+body[data-teacher="진관"] #stage:has(.su-sequence){background:#080a0d}
+body[data-teacher="진관"] #stage:has(.su-sequence) #camera {background:#080a0d}
+body[data-teacher="진관"] .trial #work .gardenTools + .compare {align-content:center}
+body[data-teacher="진관"] .trial:has(.gardenService) #status:not(:empty) {bottom:18%;pointer-events:none}
+body[data-teacher="진관"] .trial:has(.ward-room) .ward-verse {background-color:#2d201fbd}
+body[data-teacher="진관"] .trial .titleMotif img.item {object-fit:contain}
+@media(min-width:901px){
+ body[data-teacher="진관"] .trial .ward-room[data-scene="qin"] .ward-verse{
+  left:0;top:6%;width:33%;max-width:none;box-sizing:border-box;
+  padding:1.1em .85em;background:linear-gradient(125deg,#372821eb,#463129da);
+  border-left:2px solid #e1b87a;
+ }
+ .ward-room[data-scene="qin"] .ward-verse p{font-size:clamp(15px,1.18vw,21px);margin:.48em 0}
+ .ward-room[data-scene="qin"] .ward-verse span{line-height:1.65}
+ .ward-room[data-scene="qin"] :is(.ward-doll,.ward-floor){left:66%}
+}
+.ward-room[data-scene="qin"] .ward-look{overflow:hidden}
+.ward-room[data-scene="qin"] .ward-pick{overflow:hidden}
+.ward-room[data-scene="qin"] [data-layer^="su-wear-"]{
+ clip-path:polygon(0 0,100% 0,100% 100%,77% 100%,77% 71%,23% 71%,23% 100%,0 100%);
+}
+.ward-room[data-scene="qin"] .ward-look:has([data-layer^="su-wear-"]) :is([data-layer$="-held"],[data-layer="w05-wugou-in-hand"]){filter:brightness(.91) saturate(1.1)}
+.ward-room[data-scene="qin"] .ward-look:has([data-layer="q-shoes"]) [data-layer^="socks-"]{clip-path:inset(0 0 4% 0)}
+.ward-room[data-scene="qin"] .ward-look:has([data-layer="w06-gaiters-in-fur-boots"]) [data-layer$="-leg-front"]{clip-path:polygon(0 0,31% 0,31% 16%,69% 16%,69% 0,100% 0,100% 100%,0 100%)}
+.qin-actor{position:absolute;pointer-events:none;object-fit:contain}
+.qin-actor{left:50%;transform:translateX(-50%);top:6%;height:101%;width:auto;max-width:83%}
+.qin-actor[data-key="qPose1"]{height:98%}
+.q-tile,.q-peony{width:12%;height:16%;backdrop-filter:grayscale(1) brightness(1.25);mask-image:radial-gradient(ellipse,black 48%,transparent 73%)}
+.q-peony{height:19%;width:14%}
+.q-rose{width:5.4%}.q-bell{height:20%}.q-petal{width:7%;transform:rotate(-28deg)}
+body[data-teacher="진관"] .end.sceneFade{background-image:linear-gradient(#20101982,#25121acc),url(art/qSite0.png)}
+:is(.ward-pick,.ward-drag)[data-item="q-coat"] img{clip-path:polygon(30% 22%,45% 17%,50% 21%,55% 17%,70% 22%,80% 60%,69% 68%,60% 45%,40% 45%,30% 68%,20% 60%);transform:translateY(12%) scale(1.45)}
+.ward-pick[data-item="q-hem"] img{clip-path:polygon(40% 45%,60% 45%,73% 96%,27% 96%);transform:translateY(-24%) scale(1.45)}
+/* The 16:9 masters have 96px gutters either side of the 1728x1080 game camera. */
+body[data-teacher="진관"] #stage[data-q-film] #film{object-fit:cover}
+body[data-teacher="진관"] #stage[data-q-film] #backdrop{background-size:cover}
+body[data-teacher="진관"] #stage[data-q-film] :is(#film,#backdrop){filter:var(--qin-grade,none)}
+body[data-teacher="진관"] #stage[data-q-film] #backdrop{filter:var(--qin-still,none)}
+/* The corridor master has the same 96px side gutters as the dialogue clips. */
+body[data-teacher="진관"] #stage[data-shot^="qEnvelope"] #film{object-fit:cover}
+body[data-teacher="진관"] #stage[data-shot^="qEnvelope"] #backdrop{background-size:cover}
+body[data-teacher="진관"] #stage[data-shot="qEnvelopeHold"] #camera{opacity:0}

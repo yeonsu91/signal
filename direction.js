@@ -102,6 +102,7 @@ const flashbacks = [
   "plumTurn",
 ];
 function actionOf(e) {
+  if (e.suArt) return e.suArt;
   if (e.shot) return e.shot;
   if (e.type === "end") return "windowDropHold";
   if (e.type === "chapter") return e.bg + "Start";
@@ -128,6 +129,7 @@ function dissolveFromPrevious(nextBg) {
   if (
     onCover ||
     nextBg.startsWith("end") ||
+    nextBg === "xinDropActHold" || nextBg === "luCaneActHold" || nextBg === "qEnvelopeHold" ||
     (nextBg.startsWith("ci") && nextBg !== "ciReturn") ||
     film.hidden ||
     film.readyState < 2 ||
@@ -153,7 +155,9 @@ function dissolveFromPrevious(nextBg) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "black";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if ($("#stage").hasAttribute("data-q-film")) ctx.filter = qinStillGrade(activeBg);
   ctx.drawImage(film, x, y, width * scale, height * scale);
+  ctx.filter = "none";
   canvas.hidden = false;
   canvas
     .animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -171,6 +175,10 @@ function frameScene(e) {
     y = 50;
   const notes = $("#studyNotes");
   notes.hidden = e.id !== "P03" || e.i < 4 || e.i > 7;
+  if (e.suArt) {
+    notes.hidden=true; $("#camera").style.setProperty("--zoom",1);
+    $("#camera").style.transformOrigin="center"; soundscape(e); return;
+  }
   if (!notes.hidden) notes.dataset.pose = e.i === 6 ? "read" : e.i === 7 ? "lower" : "ready";
   if (e.id === "P03" && (e.i === 7 || e.i === 8)) {
     zoom = 1.12;
