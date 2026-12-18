@@ -71,3 +71,12 @@ body[data-teacher="신기질"] #stage[data-shot^="xinTowerReply"] :is(#film,#bac
  body[data-teacher="신기질"] .gardenService .sunsetLight{display:none}
  body[data-teacher="신기질"] .trial:has(.gardenService) #status:not(:empty){bottom:34%}
 }
+
+@media (min-width: 901px) {
+  #overlay:has(.xin-lines[data-no="3"]) { width: min(1080px, 92vw); }
+  #modal .xin-lines[data-no="3"] {
+    grid-template-columns: 1fr 1.85fr;
+    gap: .7em 1.4em;
+    line-height: 1.5;
+  }
+}

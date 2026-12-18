@@ -775,9 +775,11 @@ function rail(e) {
 function poemHTML(n) {
   let p = poems[n];
   if(isXin()){
-    const ko=p.ko.split("\n");
+    const zh=p.zh.split("\n"), ko=p.ko.split("\n");
+    // 〈서강월·어부사〉는 한문 한 행마다 우리말 두 행이 대응한다.
+    const perLine=p.sense==="미각" && ko.length===2*zh.length ? 2 : 1;
     return '<div class="poem-leaf"><h3>'+esc(p.title)+'</h3><div class="verse xin-lines" data-no="'+n+'">'+
-      p.zh.split("\n").map((line,i)=>'<p lang="zh-Hant">'+esc(line)+'</p><p lang="ko">'+esc(ko[i])+'</p>').join("")+'</div></div>';
+      zh.map((line,i)=>'<p lang="zh-Hant">'+esc(line)+'</p><p lang="ko">'+esc(ko.slice(i*perLine,(i+1)*perLine).join("\n"))+'</p>').join("")+'</div></div>';
   }
   return (
     '<div class="poem-leaf"><h3>' +
